@@ -117,6 +117,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </p>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
+            <Link href="/auth" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium hover:bg-muted">
+              <LogIn className="size-4" /> Account
+            </Link>
             <Link
               href="/settings"
               aria-label="Settings and status"
