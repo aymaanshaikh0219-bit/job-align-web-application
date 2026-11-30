@@ -1,4 +1,4 @@
-export type JobSource = 'demo' | 'adzuna'
+export type JobSource = 'arbeitnow'
 
 export type Job = {
   id: string
