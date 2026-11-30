@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
           <DemoBadge className="lg:hidden" />
           <p className="hidden text-sm text-muted-foreground lg:block">
-            {theme.projectLabel} · <span className="text-foreground">Demo listings until a job API is connected</span>
+            {theme.projectLabel} · <span className="text-foreground">Live job listings via Arbeitnow</span>
           </p>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
