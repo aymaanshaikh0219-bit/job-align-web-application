@@ -8,7 +8,7 @@ import { useJobs } from '@/hooks/use-jobs'
 import { cn } from '@/lib/utils'
 
 const modes = ['All', 'Remote', 'Hybrid', 'On-site'] as const
-const sorts = { match: 'Best match', title: 'Title A–Z' } as const
+const sorts = { match: 'Best match', newest: 'Newest', title: 'Title A–Z' } as const
 
 export function JobsView() {
   const { jobs, isLoading, error, notice } = useJobs()
@@ -34,9 +34,9 @@ export function JobsView() {
       .filter(
         (j) =>
           !q ||
-          [j.title, j.company, j.location, ...j.skills].some((v) => v.toLowerCase().includes(q)),
+          [j.title, j.company, j.location, j.description, ...j.skills].some((v) => v.toLowerCase().includes(q)),
       )
-      .sort((a, b) => (sort === 'match' ? b.match.score - a.match.score : a.title.localeCompare(b.title)))
+      .sort((a, b) => sort === 'match' ? b.match.score - a.match.score : sort === 'newest' ? new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime() : a.title.localeCompare(b.title))
   }, [jobs, deferredQuery, mode, type, minMatch, indiaFriendly, studentFriendly, sort])
 
   return (
