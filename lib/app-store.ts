@@ -1,11 +1,10 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { sampleProfile } from './sample-data'
 import type { Job, Profile, ResumeRecord } from './types'
 
 /**
- * DEMO STORAGE — profile, resume text, and saved jobs are kept in this
+ * LOCAL STORAGE — profile, resume text, and saved jobs are kept in this
  * browser's localStorage only. Nothing is sent to a database and there is no
  * user account. Replace with a real backend + auth before public use.
  */
@@ -16,11 +15,11 @@ export type AppState = {
   resume: ResumeRecord | null
 }
 
-const STORAGE_KEY = 'jobalign-demo-state-v1'
+const STORAGE_KEY = 'jobalign-local-state-v2'
 
 const defaultState: AppState = {
-  profile: sampleProfile,
-  isSampleProfile: true,
+  profile: { name: '', email: '', phone: '', headline: '', location: '', education: '', experience: '', preferredRoles: '', skills: [] },
+  isSampleProfile: false,
   savedJobs: [],
   resume: null,
 }
