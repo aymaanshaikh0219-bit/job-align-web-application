@@ -1,4 +1,4 @@
-export type JobSource = 'arbeitnow'
+export type JobSource = 'arbeitnow' | 'demo'
 
 export type Job = {
   id: string
