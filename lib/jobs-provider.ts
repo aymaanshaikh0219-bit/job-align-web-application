@@ -61,7 +61,7 @@ function mapRemoteOk(item: RemoteOkJob): Job {
   const location = item.location?.trim() || 'Remote (location eligibility not specified)'
   return {
     id: `remoteok-${item.id ?? item.slug ?? title}`, title, company: item.company || 'Company not listed',
-    location, type: typeFrom(tags), mode: 'Remote', salary: salary(item.salary_min, item.salary_max),
+    location, type: typeFrom([...tags, title]), mode: 'Remote', salary: salary(item.salary_min, item.salary_max),
     experience: /intern|junior|entry.level|graduate|student/i.test(text) ? 'Entry-level friendly' : 'See listing',
     skills: normalizeSkills(tags, text), description, url: item.url || (item.slug ? `https://remoteok.com/remote-jobs/${item.slug}` : 'https://remoteok.com/'),
     source: 'Remote OK', postedAt: item.date,
@@ -76,8 +76,8 @@ function mapJobicy(item: JobicyJob): Job {
   return {
     id: `jobicy-${item.id ?? title}`, title, company: item.companyName || 'Company not listed',
     location: item.jobGeo || 'Remote (location eligibility not specified)',
-    type: typeFrom(tags), mode: 'Remote', salary: salary(item.salaryMin, item.salaryMax, item.salaryCurrency || 'USD'),
-    experience: tags.some((t) => /intern|junior|entry|graduate/i.test(t)) || /intern|junior|entry.level|graduate|student/i.test(title) ? 'Entry-level friendly' : 'See listing',
+    type: typeFrom([...tags, title]), mode: 'Remote', salary: salary(item.salaryMin, item.salaryMax, item.salaryCurrency || 'USD'),
+    experience: tags.some((t) => /intern|junior|entry|graduate/i.test(t)) || /intern|junior|entry.level|graduate|student|fresher/i.test(text) ? 'Entry-level friendly' : 'See listing',
     skills: normalizeSkills(tags, text), description, url: item.url || 'https://jobicy.com/',
     source: 'Jobicy', postedAt: item.pubDate,
   }
