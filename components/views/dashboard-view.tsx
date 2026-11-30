@@ -16,7 +16,7 @@ const profileFields = ['name', 'email', 'headline', 'location', 'education', 'pr
 
 export function DashboardView() {
   const { profile, isSampleProfile, savedJobs, resume } = useAppState()
-  const { jobs, isLoading, provider } = useJobs()
+  const { jobs, isLoading } = useJobs()
 
   const ranked = useMemo(() => [...jobs].sort((a, b) => b.match.score - a.match.score), [jobs])
   const top = ranked.slice(0, 3)
@@ -53,7 +53,7 @@ export function DashboardView() {
           {strongCount > 0
             ? `${strongCount} of ${jobs.length} listed roles are a strong match for your skills.`
             : 'Add more skills to unlock stronger job matches.'}{' '}
-          {provider === 'demo' && 'Listings shown are demo data.'}
+          
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link
