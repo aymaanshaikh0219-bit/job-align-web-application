@@ -25,18 +25,24 @@ export function JobsView() {
 
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase()
+    const loc = locationQuery.trim().toLowerCase()
     return jobs
       .filter((j) => mode === 'All' || j.mode === mode)
-      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || (locationQuery.trim().toLowerCase() === 'india' && /\b(india|mumbai|pune|bangalore|bengaluru|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|vizag|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysore|mysuru|remote in india|india remote)\b/i.test(j.location))
+      .filter((j) => {
+        if (!loc) return true
+        if (j.location.toLowerCase().includes(loc)) return true
+        if (loc === 'india') return /india|mumbai|pune|bangalore|bengaluru|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|vizag|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysore|mysuru|remote in india|india remote/i.test(j.location)
+        return false
+      })
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
       .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type} ${j.description}`))
-      .filter(
-        (j) =>
-          !q ||
-          [j.title, j.company, j.location, j.description, ...j.skills].some((v) => v.toLowerCase().includes(q)),
-      )
-      .sort((a, b) => sort === 'match' ? b.match.score - a.match.score : sort === 'newest' ? new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime() : a.title.localeCompare(b.title))
+      .filter((j) => !q || [j.title, j.company, j.location, j.description, ...j.skills].some((v) => v.toLowerCase().includes(q)))
+      .sort((a, b) => {
+        if (sort === 'match') return b.match.score - a.match.score
+        if (sort === 'newest') return new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime()
+        return a.title.localeCompare(b.title)
+      })
   }, [jobs, deferredQuery, locationQuery, mode, type, minMatch, studentFriendly, sort])
 
   return (
