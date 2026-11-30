@@ -17,7 +17,7 @@ export type Job = {
 }
 
 export type JobsResponse = {
-  provider: JobSource
+  provider: 'live'
   jobs: Job[]
   notice?: string
 }
