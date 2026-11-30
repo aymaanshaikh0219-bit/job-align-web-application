@@ -129,39 +129,51 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function getJobs(): Promise<JobsResponse> {
-  const youthSearch = (query: string, type?: string) =>
+  const youthSearch = (query: string, page: number) =>
     fetch('https://mcp.youth4work.com/api/v1/public/tools/search_jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ query, ...(type ? { type } : {}), page: 1 }),
-      next: { revalidate: 600 },
+      body: JSON.stringify({ ...(query ? { query } : {}), page }),
+      next: { revalidate: 900 },
     }).then(async (r) => {
       if (!r.ok) throw new Error(`Youth4work returned ${r.status}`)
-      return r.json() as Promise<{ results?: Youth4workJob[]; hasMore?: boolean }>
+      return r.json() as Promise<{ results?: Youth4workJob[]; hasMore?: boolean; page?: number }>
     })
 
+  // Collect multiple India-wide keyword pools and pages; cached per request for 15 minutes.
+  // This expands coverage, but each pool overlaps and is deduplicated below.
+  const searchPools = [
+    { query: '', pages: 1 },
+    { query: 'intern', pages: 5 },
+    { query: 'developer', pages: 5 },
+    { query: 'marketing', pages: 5 },
+    { query: 'data', pages: 5 },
+    { query: 'fresher', pages: 5 },
+    { query: 'sales', pages: 5 },
+  ]
+  const youthRequests = searchPools.flatMap(({ query, pages }) =>
+    Array.from({ length: pages }, (_, i) => youthSearch(query, i + 1))
+  )
   const sources = await Promise.allSettled([
-    youthSearch('intern', 'internship'),
-    youthSearch('developer'),
-    youthSearch('marketing'),
-    youthSearch('fresher'),
+    ...youthRequests,
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
-  for (const source of sources.slice(0, 4)) {
+  for (const source of sources.slice(0, youthRequests.length)) {
     if (source.status === 'fulfilled') {
       jobs.push(...(source.value.results ?? []).filter((j) => j.title && j.url).map(mapYouth4work))
-    } else failed.push('Youth4work')
+    } else failed.push('Youth4work India')
   }
-  if (sources[4].status === 'fulfilled') {
-    jobs.push(...sources[4].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
+  const remoteSource = sources[sources.length - 1]
+  if (remoteSource.status === 'fulfilled') {
+    jobs.push(...remoteSource.value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
   } else failed.push('Remote OK')
 
   const indiaOnly = jobs.filter(isIndiaListing)
   const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`, job] as const)).values()]
   const notice = deduped.length
-    ? `India-focused live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. ${failed.length ? `Some feeds unavailable: ${[...new Set(failed)].join(', ')}.` : ''}`
+    ? `Loaded ${deduped.length} unique India-focused listings from paginated job feeds. Some feeds may be unavailable: ${failed.length ? [...new Set(failed)].join(', ') : 'none'}.`
     : failed.length
       ? `Indian job feeds failed to respond (${[...new Set(failed)].join(', ')}). Please retry shortly.`
       : 'The job feeds returned no listings this time. Try a different search or refresh shortly.'
