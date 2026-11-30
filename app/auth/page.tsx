@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react'
 import { getSupabaseBrowserClient } from '@/lib/supabase/client'
 
 export default function AuthPage() {
-  const supabase = getSupabaseBrowserClient()
+  const [supabase, setSupabase] = useState<Awaited<ReturnType<typeof getSupabaseBrowserClient>>>(null)
+  const [configLoading, setConfigLoading] = useState(true)
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -14,13 +15,29 @@ export default function AuthPage() {
   const [signedInEmail, setSignedInEmail] = useState('')
 
   useEffect(() => {
-    if (!supabase) return
-    supabase.auth.getUser().then(({ data }) => setSignedInEmail(data.user?.email ?? ''))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedInEmail(session?.user?.email ?? '')
+    let active = true
+    let unsubscribe: (() => void) | undefined
+
+    getSupabaseBrowserClient().then((client) => {
+      if (!active) return
+      setSupabase(client)
+      setConfigLoading(false)
+      if (!client) return
+
+      client.auth.getUser().then(({ data }) => {
+        if (active) setSignedInEmail(data.user?.email ?? '')
+      })
+      const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+        if (active) setSignedInEmail(session?.user?.email ?? '')
+      })
+      unsubscribe = () => listener.subscription.unsubscribe()
     })
-    return () => listener.subscription.unsubscribe()
-  }, [supabase])
+
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
+  }, [])
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -64,10 +81,12 @@ export default function AuthPage() {
         <h1 className="mt-5 text-2xl font-semibold tracking-tight">Your JobAlign account</h1>
         <p className="mt-2 text-sm text-muted-foreground">Sign in or create an account to get started.</p>
 
-        {!supabase ? (
+        {configLoading ? (
+          <p className="mt-6 rounded-lg border bg-muted p-4 text-sm">Connecting to account services…</p>
+        ) : !supabase ? (
           <div className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
             <p className="font-semibold">Supabase setup needed</p>
-            <p className="mt-1">Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your Vercel project’s Environment Variables, then redeploy.</p>
+            <p className="mt-1">Add SUPABASE_URL and SUPABASE_ANON_KEY to your Vercel project’s Environment Variables, then redeploy.</p>
           </div>
         ) : signedInEmail ? (
           <div className="mt-6 space-y-4">
