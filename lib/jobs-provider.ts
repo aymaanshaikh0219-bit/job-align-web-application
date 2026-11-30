@@ -10,7 +10,7 @@ type ArbeitnowJob = {
 type RemoteOkJob = {
   id?: number | string; slug?: string; position?: string; company?: string; location?: string
   description?: string; tags?: string[]; url?: string; date?: string
-  salary_min?: number; salary_max?: number
+  salary_min?: number | string; salary_max?: number | string
 }
 type JobicyJob = {
   id?: number | string; jobTitle?: string; companyName?: string; jobGeo?: string
@@ -29,10 +29,14 @@ const typeFrom = (raw: string[]) => {
   if (text.includes('part')) return 'Part-time'
   if (text.includes('contract') || text.includes('freelance')) return 'Contract'
   if (text.includes('temporary')) return 'Temporary'
-  return 'Full-time'
+  if (text.includes('full')) return 'Full-time'
+  return 'Not specified'
 }
-const salary = (min?: number, max?: number, currency = 'USD') =>
-  min || max ? `${currency} ${min ? min.toLocaleString() : ''}${max && min ? '–' : ''}${max ? max.toLocaleString() : ''}` : 'Not disclosed'
+const salary = (min?: number | string, max?: number | string, currency = 'USD') => {
+  const low = min ? Number(min).toLocaleString() : ''
+  const high = max ? Number(max).toLocaleString() : ''
+  return min || max ? `${currency} ${low}${max && min ? '–' : ''}${high}` : 'Not disclosed'
+}
 
 function normalizeSkills(tags: string[], text: string) {
   return [...new Set([...tags, ...extractSkills(text)])].slice(0, 12)
@@ -47,7 +51,7 @@ function mapArbeitnow(item: ArbeitnowJob): Job {
     id: `arbeitnow-${item.slug ?? item.id ?? item.url ?? title}`, title,
     company: item.company_name || 'Company not listed',
     location: item.location || (item.remote ? 'Remote' : 'Location not listed'),
-    type: typeFrom(types), mode: item.remote ? 'Remote' : /hybrid/i.test(text) ? 'Hybrid' : 'Not specified',
+    type: typeFrom([...types, title]), mode: item.remote ? 'Remote' : /hybrid/i.test(text) ? 'Hybrid' : 'Not specified',
     salary: 'Not disclosed', experience: 'See listing', skills: normalizeSkills(item.tags ?? [], text),
     description, url: item.url || 'https://www.arbeitnow.com/', source: 'Arbeitnow',
     postedAt: item.created_at ? new Date(typeof item.created_at === 'number' ? item.created_at * 1000 : item.created_at).toISOString() : undefined,
@@ -94,6 +98,7 @@ export async function getJobs(): Promise<JobsResponse> {
     fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=1'),
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
     fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
+    fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50&geo=India'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
@@ -102,7 +107,9 @@ export async function getJobs(): Promise<JobsResponse> {
   if (sources[1].status === 'fulfilled') jobs.push(...sources[1].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
   else failed.push('Remote OK')
   if (sources[2].status === 'fulfilled') jobs.push(...(sources[2].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
-  else failed.push('Jobicy')
+  else failed.push('Jobicy global')
+  if (sources[3].status === 'fulfilled') jobs.push(...(sources[3].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
+  else failed.push('Jobicy India')
 
   const deduped = [...new Map(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job])).values()]
   const notice = deduped.length
