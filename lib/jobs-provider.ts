@@ -93,7 +93,7 @@ function mapJobicy(item: JobicyJob): Job {
   }
 }
 
-const INDIA_LOCATION_RE = /\\b(india|indian|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote)\\b/i
+const INDIA_LOCATION_RE = /\b(india|indian|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote)\b/i
 
 function isIndiaListing(job: Job) {
   return INDIA_LOCATION_RE.test(job.location)
