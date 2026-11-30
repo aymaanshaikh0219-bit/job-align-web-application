@@ -13,6 +13,7 @@ import {
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BrandLogo, BrandMark } from '@/components/brand-logo'
+import { AuthGate } from '@/components/auth-gate'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { useAppState } from '@/lib/app-store'
 import { theme } from '@/lib/theme'
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { profile, savedJobs } = useAppState()
 
   return (
+    <>
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card px-3 py-5 lg:flex">
         <Link href="/" className="px-2">
@@ -168,5 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </div>
     </div>
+    <AuthGate />
+    </>
   )
 }
