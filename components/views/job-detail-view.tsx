@@ -66,7 +66,7 @@ export function JobDetailView({ id }: { id: string }) {
 
         <div className="flex flex-wrap gap-2">
           <a href={job.url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), 'h-10 px-4')}>
-            Apply on employer site <ExternalLink />
+            Open original listing <ExternalLink />
           </a>
           <SaveButton job={job} withLabel />
         </div>
@@ -78,12 +78,12 @@ export function JobDetailView({ id }: { id: string }) {
           <div className="mt-4 flex items-center gap-4">
             <ProgressRing value={match.score} size={88} stroke={8} label={`${match.score}% match`} />
             <p className="text-sm text-muted-foreground">
-              You have <strong className="text-foreground">{match.matched.length}</strong> of{' '}
-              <strong className="text-foreground">{job.skills.length}</strong> required skills.
+              {job.skills.length ? <>You have <strong className="text-foreground">{match.matched.length}</strong> of{' '}
+              <strong className="text-foreground">{job.skills.length}</strong> recognized skills.</> : 'This listing does not provide enough recognized skills to calculate a meaningful match.'}
             </p>
           </div>
           <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-            Match % = skills you have ÷ skills the job needs × 100
+            Match % = recognized skills you have ÷ recognized skills listed × 100
           </p>
 
           <h3 className="mt-5 text-sm font-semibold">You have</h3>
