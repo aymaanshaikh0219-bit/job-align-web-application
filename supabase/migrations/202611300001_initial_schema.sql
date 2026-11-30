@@ -51,6 +51,18 @@ alter table public.resumes enable row level security;
 alter table public.saved_jobs enable row level security;
 alter table public.applications enable row level security;
 
+-- Make policy creation repeatable if this script has already been partially run.
+drop policy if exists "Users can read own profile" on public.profiles;
+drop policy if exists "Users can insert own profile" on public.profiles;
+drop policy if exists "Users can update own profile" on public.profiles;
+drop policy if exists "Users manage own resume records" on public.resumes;
+drop policy if exists "Users manage own saved jobs" on public.saved_jobs;
+drop policy if exists "Users manage own applications" on public.applications;
+drop policy if exists "Users can upload resumes to own folder" on storage.objects;
+drop policy if exists "Users can read own resume files" on storage.objects;
+drop policy if exists "Users can update own resume files" on storage.objects;
+drop policy if exists "Users can delete own resume files" on storage.objects;
+
 create policy "Users can read own profile" on public.profiles
   for select using (auth.uid() = id);
 create policy "Users can insert own profile" on public.profiles
