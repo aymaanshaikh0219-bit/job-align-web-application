@@ -26,7 +26,7 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
       name: 'Job listings',
       status: liveJobs ? 'live' : 'demo',
       detail: liveJobs
-        ? 'Fetching real listings from Arbeitnow (refreshed every 30 minutes).'
+        ? 'Aggregating live postings from Arbeitnow, Remote OK, and Jobicy. Feeds refresh about every 30 minutes; availability depends on each source.'
         : 'Live listings are currently unavailable.'
     },
     {
@@ -46,14 +46,14 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
     },
     {
       name: 'Data storage',
-      status: 'demo',
+      status: 'off',
       detail: 'Profile, resume text and saved jobs live in this browser’s localStorage only. Clearing site data erases them.',
     },
   ]
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Settings & status" description={`What's real and what's demo in ${theme.brandName}.`} />
+      <PageHeader title="Settings & status" description={`Feature transparency for ${theme.brandName}.`} />
 
       <Card>
         <h2 className="font-semibold">Appearance</h2>
@@ -97,7 +97,7 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Reset demo</h2>
+        <h2 className="font-semibold">Reset local data</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Clear your profile, saved jobs and resume text from this browser.
         </p>
@@ -112,7 +112,7 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
                 }}
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-destructive px-4 text-sm font-medium text-white"
               >
-                Yes, reset everything
+                Yes, clear local data
               </button>
               <button type="button" onClick={() => setConfirmReset(false)} className="h-10 rounded-lg border px-4 text-sm font-medium">
                 Cancel
