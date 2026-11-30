@@ -14,7 +14,8 @@ type RemoteOkJob = {
 }
 type Youth4workJob = {
   id?: number | string; title?: string; company?: string; city?: string; type?: string;
-  experienceYears?: string; skills?: string; posted?: string; url?: string; salaryLakhsPerYear?: string;
+  experienceYears?: string; skills?: string; posted?: string; url?: string; salaryLakhsPerYear?: string | number;
+  summary?: string; description?: string;
 }
 type JobicyJob = {
   id?: number | string; jobTitle?: string; companyName?: string; jobGeo?: string
@@ -85,15 +86,16 @@ function mapYouth4work(item: Youth4workJob): Job {
   const title = stripHtml(item.title || 'Untitled role')
   const location = item.city?.trim() || 'India'
   const skills = typeof item.skills === 'string' ? item.skills.split(/[,;|]/).map(s => s.trim()).filter(Boolean) : []
+  const description = stripHtml(item.summary || item.description || '')
   const jobType = (item.type || '').toLowerCase()
-  const type = jobType.includes('intern') ? 'Internship' : jobType.includes('part') ? 'Part-time' : jobType.includes('remote') || jobType.includes('work-from-home') ? 'Remote' : 'Full-time'
+  const type = jobType.includes('intern') ? 'Internship' : jobType.includes('part') ? 'Part-time' : jobType.includes('remote') || jobType.includes('work-from-home') ? 'Remote' : jobType.includes('full') ? 'Full-time' : 'Not specified'
   const salaryText = item.salaryLakhsPerYear ? `₹${item.salaryLakhsPerYear} lakh/year` : 'Not disclosed'
   return {
     id: `youth4work-${item.id ?? title}`, title, company: item.company || 'Company not listed',
     location: /work.from.home|remote/i.test(jobType) ? `Remote - India` : `${location}, India`,
     type, mode: /work.from.home|remote/i.test(jobType) ? 'Remote' : 'Not specified',
     salary: salaryText, experience: item.experienceYears || 'See listing',
-    skills: normalizeSkills(skills, title), description: skills.length ? `Skills: ${skills.join(', ')}` : '',
+    skills: normalizeSkills(skills, `${title} ${description}`), description: [description, skills.length ? `Skills: ${skills.join(', ')}` : ''].filter(Boolean).join(' '),
     url: item.url || 'https://www.youth4work.com/jobs', source: 'Youth4work',
     postedAt: item.posted,
   }
@@ -127,30 +129,41 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 export async function getJobs(): Promise<JobsResponse> {
-  const sources = await Promise.allSettled([
+  const youthSearch = (query: string, type?: string) =>
     fetch('https://mcp.youth4work.com/api/v1/public/tools/search_jobs', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ page: 1 }),
-      next: { revalidate: 900 },
-    }).then(async (r) => { if (!r.ok) throw new Error(`Youth4work returned ${r.status}`); return r.json() as Promise<{ results?: Youth4workJob[] }> }),
-    fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50&geo=India'),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ query, ...(type ? { type } : {}), page: 1 }),
+      next: { revalidate: 600 },
+    }).then(async (r) => {
+      if (!r.ok) throw new Error(`Youth4work returned ${r.status}`)
+      return r.json() as Promise<{ results?: Youth4workJob[]; hasMore?: boolean }>
+    })
+
+  const sources = await Promise.allSettled([
+    youthSearch('intern', 'internship'),
+    youthSearch('developer'),
+    youthSearch('marketing'),
+    youthSearch('fresher'),
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
-  if (sources[0].status === 'fulfilled') jobs.push(...(sources[0].value.results ?? []).filter(j => j.title && j.url).map(mapYouth4work))
-  else failed.push('Youth4work India')
-  if (sources[1].status === 'fulfilled') jobs.push(...(sources[1].value.jobs ?? []).filter(j => j.jobTitle && j.url).map(mapJobicy))
-  else failed.push('Jobicy India remote')
-  if (sources[2].status === 'fulfilled') jobs.push(...sources[2].value.filter(j => j.position && j.url && j.id).map(mapRemoteOk))
-  else failed.push('Remote OK')
+  for (const source of sources.slice(0, 4)) {
+    if (source.status === 'fulfilled') {
+      jobs.push(...(source.value.results ?? []).filter((j) => j.title && j.url).map(mapYouth4work))
+    } else failed.push('Youth4work')
+  }
+  if (sources[4].status === 'fulfilled') {
+    jobs.push(...sources[4].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
+  } else failed.push('Remote OK')
 
   const indiaOnly = jobs.filter(isIndiaListing)
   const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`, job] as const)).values()]
-  const notice = failed.length === sources.length
-    ? 'Indian job sources are temporarily unreachable. Please retry in a little while.'
-    : deduped.length
-      ? `India-only listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
-      : 'The connected sources are responding, but currently returned no India-matching jobs. Try a different keyword or check the direct job-board searches.'
+  const notice = deduped.length
+    ? `India-focused live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. ${failed.length ? `Some feeds unavailable: ${[...new Set(failed)].join(', ')}.` : ''}`
+    : failed.length
+      ? `Indian job feeds failed to respond (${[...new Set(failed)].join(', ')}). Please retry shortly.`
+      : 'The job feeds returned no listings this time. Try a different search or refresh shortly.'
   return { provider: 'live', jobs: deduped, notice }
 }
