@@ -25,7 +25,7 @@ export function useJobs() {
 
   return {
     jobs,
-    provider: data?.provider ?? 'demo',
+    provider: data?.provider ?? 'arbeitnow',
     notice: data?.notice,
     isLoading,
     error,
