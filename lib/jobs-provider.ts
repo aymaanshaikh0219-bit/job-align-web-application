@@ -3,70 +3,110 @@ import { extractSkills } from './skills'
 import type { Job, JobsResponse } from './types'
 
 type ArbeitnowJob = {
-  slug?: string
-  id?: number | string
-  title?: string
-  company_name?: string
-  location?: string
-  remote?: boolean
-  url?: string
-  description?: string
-  tags?: string[]
-  job_types?: string[]
+  slug?: string; id?: number | string; title?: string; company_name?: string; location?: string
+  remote?: boolean; url?: string; description?: string; tags?: string[]; job_types?: string[]
   created_at?: number | string
+}
+type RemoteOkJob = {
+  id?: number | string; slug?: string; position?: string; company?: string; location?: string
+  description?: string; tags?: string[]; url?: string; date?: string
+  salary_min?: number; salary_max?: number
+}
+type JobicyJob = {
+  id?: number | string; jobTitle?: string; companyName?: string; jobGeo?: string
+  jobType?: string[] | string; jobLevel?: string[] | string; jobDescription?: string
+  url?: string; pubDate?: string; salaryMin?: number; salaryMax?: number
+  salaryCurrency?: string; skills?: string[]; industry?: string
 }
 
 const stripHtml = (s = '') =>
-  s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+  s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
 
-function mapJob(item: ArbeitnowJob): Job {
+const typeFrom = (raw: string[]) => {
+  const text = raw.join(' ').toLowerCase()
+  if (text.includes('intern')) return 'Internship'
+  if (text.includes('part')) return 'Part-time'
+  if (text.includes('contract') || text.includes('freelance')) return 'Contract'
+  if (text.includes('temporary')) return 'Temporary'
+  return 'Full-time'
+}
+const salary = (min?: number, max?: number, currency = 'USD') =>
+  min || max ? `${currency} ${min ? min.toLocaleString() : ''}${max && min ? '–' : ''}${max ? max.toLocaleString() : ''}` : 'Not disclosed'
+
+function normalizeSkills(tags: string[], text: string) {
+  return [...new Set([...tags, ...extractSkills(text)])].slice(0, 12)
+}
+
+function mapArbeitnow(item: ArbeitnowJob): Job {
   const title = stripHtml(item.title || 'Untitled role')
   const description = stripHtml(item.description || '')
   const text = `${title} ${description} ${(item.tags ?? []).join(' ')}`
-  const jobTypes = (item.job_types ?? []).map((v) => v.toLowerCase())
-  const type = jobTypes.some((v) => v.includes('intern')) ? 'Internship'
-    : jobTypes.some((v) => v.includes('part')) ? 'Part-time'
-    : jobTypes.some((v) => v.includes('contract')) ? 'Contract'
-    : 'Full-time'
-
+  const types = item.job_types ?? []
   return {
-    id: `arbeitnow-${item.slug ?? item.id ?? item.url ?? title}`,
-    title,
+    id: `arbeitnow-${item.slug ?? item.id ?? item.url ?? title}`, title,
     company: item.company_name || 'Company not listed',
     location: item.location || (item.remote ? 'Remote' : 'Location not listed'),
-    type,
-    mode: item.remote ? 'Remote' : /hybrid/i.test(text) ? 'Hybrid' : 'Not specified',
-    salary: 'Not disclosed',
-    experience: 'See listing',
-    skills: [...new Set([...(item.tags ?? []), ...extractSkills(text)])].slice(0, 12),
-    description,
-    url: item.url || 'https://www.arbeitnow.com/',
-    source: 'arbeitnow',
+    type: typeFrom(types), mode: item.remote ? 'Remote' : /hybrid/i.test(text) ? 'Hybrid' : 'Not specified',
+    salary: 'Not disclosed', experience: 'See listing', skills: normalizeSkills(item.tags ?? [], text),
+    description, url: item.url || 'https://www.arbeitnow.com/', source: 'Arbeitnow',
     postedAt: item.created_at ? new Date(typeof item.created_at === 'number' ? item.created_at * 1000 : item.created_at).toISOString() : undefined,
   }
 }
+function mapRemoteOk(item: RemoteOkJob): Job {
+  const title = stripHtml(item.position || 'Untitled role')
+  const description = stripHtml(item.description || '')
+  const tags = item.tags ?? []
+  const text = `${title} ${description} ${tags.join(' ')}`
+  const location = item.location?.trim() || 'Remote (location eligibility not specified)'
+  return {
+    id: `remoteok-${item.id ?? item.slug ?? title}`, title, company: item.company || 'Company not listed',
+    location, type: typeFrom(tags), mode: 'Remote', salary: salary(item.salary_min, item.salary_max),
+    experience: /intern|junior|entry.level|graduate|student/i.test(text) ? 'Entry-level friendly' : 'See listing',
+    skills: normalizeSkills(tags, text), description, url: item.url || (item.slug ? `https://remoteok.com/remote-jobs/${item.slug}` : 'https://remoteok.com/'),
+    source: 'Remote OK', postedAt: item.date,
+  }
+}
+function mapJobicy(item: JobicyJob): Job {
+  const title = stripHtml(item.jobTitle || 'Untitled role')
+  const description = stripHtml(item.jobDescription || '')
+  const tags = [...(Array.isArray(item.jobType) ? item.jobType : item.jobType ? [item.jobType] : []),
+    ...(Array.isArray(item.jobLevel) ? item.jobLevel : item.jobLevel ? [item.jobLevel] : []), ...(item.skills ?? [])]
+  const text = `${title} ${description} ${tags.join(' ')}`
+  return {
+    id: `jobicy-${item.id ?? title}`, title, company: item.companyName || 'Company not listed',
+    location: item.jobGeo || 'Remote (location eligibility not specified)',
+    type: typeFrom(tags), mode: 'Remote', salary: salary(item.salaryMin, item.salaryMax, item.salaryCurrency || 'USD'),
+    experience: tags.some((t) => /intern|junior|entry|graduate/i.test(t)) || /intern|junior|entry.level|graduate|student/i.test(title) ? 'Entry-level friendly' : 'See listing',
+    skills: normalizeSkills(tags, text), description, url: item.url || 'https://jobicy.com/',
+    source: 'Jobicy', postedAt: item.pubDate,
+  }
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, { next: { revalidate: 1800 }, headers: { Accept: 'application/json', 'User-Agent': 'JobAlign student project job search' } })
+  if (!response.ok) throw new Error(`Feed returned ${response.status}`)
+  return response.json() as Promise<T>
+}
 
 export async function getJobs(): Promise<JobsResponse> {
-  try {
-    const res = await fetch('https://www.arbeitnow.com/api/job-board-api', {
-      next: { revalidate: 1800 },
-      headers: { Accept: 'application/json' },
-    })
-    if (!res.ok) throw new Error(`Job provider responded with ${res.status}`)
-    const data = (await res.json()) as { data?: ArbeitnowJob[] }
-    const jobs = (data.data ?? []).filter((item) => item.title && item.url).map(mapJob)
-    if (!jobs.length) throw new Error('No job listings returned')
-    return {
-      provider: 'arbeitnow',
-      jobs,
-      notice: 'Live listings from Arbeitnow. Salary information may not be provided by the source.',
-    }
-  } catch (error) {
-    console.error('[jobs] Live job source failed:', error)
-    return {
-      provider: 'arbeitnow',
-      jobs: [],
-      notice: 'Live listings are temporarily unavailable. Please try again shortly.',
-    }
-  }
+  const sources = await Promise.allSettled([
+    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=1'),
+    fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
+    fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
+  ])
+  const jobs: Job[] = []
+  const failed: string[] = []
+  if (sources[0].status === 'fulfilled') jobs.push(...(sources[0].value.data ?? []).filter((j) => j.title && j.url).map(mapArbeitnow))
+  else failed.push('Arbeitnow')
+  if (sources[1].status === 'fulfilled') jobs.push(...sources[1].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
+  else failed.push('Remote OK')
+  if (sources[2].status === 'fulfilled') jobs.push(...(sources[2].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
+  else failed.push('Jobicy')
+
+  const deduped = [...new Map(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job])).values()]
+  const notice = deduped.length
+    ? `Aggregated live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be temporarily unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
+    : 'Job feeds are temporarily unavailable. Please try again shortly.'
+  return { provider: 'live', jobs: deduped, notice }
 }
