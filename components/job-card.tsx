@@ -5,7 +5,7 @@ import Link from 'next/link'
 import type { MatchedJob } from '@/hooks/use-jobs'
 import { actions, useAppState } from '@/lib/app-store'
 import { cn } from '@/lib/utils'
-import { DemoBadge, MatchBadge, SkillChip } from './ui-kit'
+import { MatchBadge, SkillChip } from './ui-kit'
 
 export function SaveButton({ job, withLabel = false }: { job: MatchedJob; withLabel?: boolean }) {
   const { savedJobs } = useAppState()
@@ -71,7 +71,7 @@ export function JobCard({ job }: { job: MatchedJob }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-1">
-        {job.source === 'demo' ? <DemoBadge label="Demo listing" /> : <span className="text-xs text-muted-foreground">via Adzuna</span>}
+        <span className="text-xs text-muted-foreground">Live listing · Arbeitnow</span>
         <div className="relative z-10">
           <SaveButton job={job} />
         </div>
