@@ -93,6 +93,12 @@ function mapJobicy(item: JobicyJob): Job {
   }
 }
 
+const INDIA_LOCATION_RE = /\\b(india|indian|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote)\\b/i
+
+function isIndiaListing(job: Job) {
+  return INDIA_LOCATION_RE.test(job.location)
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { next: { revalidate: 1800 }, headers: { Accept: 'application/json', 'User-Agent': 'JobAlign student project job search' } })
   if (!response.ok) throw new Error(`Feed returned ${response.status}`)
@@ -121,9 +127,10 @@ export async function getJobs(): Promise<JobsResponse> {
   if (sources[5].status === 'fulfilled') jobs.push(...(sources[5].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
   else failed.push('Jobicy India')
 
-  const deduped = [...new Map<string, Job>(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job] as const)).values()]
+  const indiaOnly = jobs.filter(isIndiaListing)
+  const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job] as const)).values()]
   const notice = deduped.length
-    ? `Aggregated live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be temporarily unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
+    ? `Aggregated India-only live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be temporarily unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
     : 'Job feeds are temporarily unavailable. Please try again shortly.'
   return { provider: 'live', jobs: deduped, notice }
 }
