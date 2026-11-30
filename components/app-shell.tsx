@@ -5,6 +5,7 @@ import {
   Briefcase,
   FileText,
   LayoutDashboard,
+  LogIn,
   Settings,
   Target,
   UserRound,
@@ -25,6 +26,7 @@ const nav = [
   { href: '/saved', label: 'Saved jobs', short: 'Saved', icon: Bookmark, mobile: true },
   { href: '/profile', label: 'Profile', short: 'Profile', icon: UserRound, mobile: false },
   { href: '/settings', label: 'Settings & status', short: 'Settings', icon: Settings, mobile: false },
+  { href: '/auth', label: 'Sign in / account', short: 'Account', icon: LogIn, mobile: false },
 ]
 
 function isActive(pathname: string, href: string) {
