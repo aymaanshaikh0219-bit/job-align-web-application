@@ -32,6 +32,12 @@ const typeFrom = (raw: string[]) => {
   if (text.includes('full')) return 'Full-time'
   return 'Not specified'
 }
+const toIso = (date?: number | string) => {
+  if (!date) return undefined
+  const parsed = new Date(typeof date === 'number' ? date * 1000 : date)
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
+}
+
 const salary = (min?: number | string, max?: number | string, currency = 'USD') => {
   const low = min ? Number(min).toLocaleString() : ''
   const high = max ? Number(max).toLocaleString() : ''
@@ -54,7 +60,7 @@ function mapArbeitnow(item: ArbeitnowJob): Job {
     type: typeFrom([...types, title]), mode: item.remote ? 'Remote' : /hybrid/i.test(text) ? 'Hybrid' : 'Not specified',
     salary: 'Not disclosed', experience: 'See listing', skills: normalizeSkills(item.tags ?? [], text),
     description, url: item.url || 'https://www.arbeitnow.com/', source: 'Arbeitnow',
-    postedAt: item.created_at ? new Date(typeof item.created_at === 'number' ? item.created_at * 1000 : item.created_at).toISOString() : undefined,
+    postedAt: toIso(item.created_at),
   }
 }
 function mapRemoteOk(item: RemoteOkJob): Job {
@@ -111,7 +117,7 @@ export async function getJobs(): Promise<JobsResponse> {
   if (sources[3].status === 'fulfilled') jobs.push(...(sources[3].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
   else failed.push('Jobicy India')
 
-  const deduped = [...new Map(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job])).values()]
+  const deduped = [...new Map<string, Job>(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job] as const)).values()]
   const notice = deduped.length
     ? `Aggregated live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be temporarily unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
     : 'Job feeds are temporarily unavailable. Please try again shortly.'
