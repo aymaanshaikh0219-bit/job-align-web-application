@@ -16,6 +16,8 @@ export function JobsView() {
   const [mode, setMode] = useState<(typeof modes)[number]>('All')
   const [type, setType] = useState('All')
   const [minMatch, setMinMatch] = useState(0)
+  const [indiaFriendly, setIndiaFriendly] = useState(false)
+  const [studentFriendly, setStudentFriendly] = useState(false)
   const [sort, setSort] = useState<keyof typeof sorts>('match')
   const deferredQuery = useDeferredValue(query)
 
@@ -27,19 +29,21 @@ export function JobsView() {
       .filter((j) => mode === 'All' || j.mode === mode)
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
+      .filter((j) => !indiaFriendly || /india|worldwide|anywhere|global|\bremote\b/i.test(j.location))
+      .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type}`))
       .filter(
         (j) =>
           !q ||
           [j.title, j.company, j.location, ...j.skills].some((v) => v.toLowerCase().includes(q)),
       )
       .sort((a, b) => (sort === 'match' ? b.match.score - a.match.score : a.title.localeCompare(b.title)))
-  }, [jobs, deferredQuery, mode, type, minMatch, sort])
+  }, [jobs, deferredQuery, mode, type, minMatch, indiaFriendly, studentFriendly, sort])
 
   return (
     <div>
       <PageHeader
         title="Find jobs"
-        description="Live listings ranked by how well they match your skills."
+        description="Search across multiple live job boards. Prioritize India-friendly remote roles and student opportunities."
       />
 
       {notice && <Notice className="mb-4">{notice}</Notice>}
@@ -52,7 +56,7 @@ export function JobsView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search title, company, location or skill"
+            placeholder="Search role, company, city or skill (e.g. Mumbai, Python)"
             className="h-11 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           />
         </label>
@@ -92,6 +96,14 @@ export function JobsView() {
             onChange={(v) => setSort(v as keyof typeof sorts)}
             options={Object.entries(sorts)}
           />
+          <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
+            <input type="checkbox" checked={indiaFriendly} onChange={(e) => setIndiaFriendly(e.target.checked)} />
+            India-friendly / worldwide remote
+          </label>
+          <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
+            <input type="checkbox" checked={studentFriendly} onChange={(e) => setStudentFriendly(e.target.checked)} />
+            Internships & entry-level
+          </label>
         </div>
       </div>
 
