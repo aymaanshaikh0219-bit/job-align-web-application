@@ -3,7 +3,7 @@
 import { Search, SearchX } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
-import { DemoBadge, EmptyState, Notice, PageHeader } from '@/components/ui-kit'
+import { EmptyState, Notice, PageHeader } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
 import { cn } from '@/lib/utils'
 
