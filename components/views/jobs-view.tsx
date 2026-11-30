@@ -43,7 +43,7 @@ export function JobsView() {
     <div>
       <PageHeader
         title="Find jobs"
-        description="Search across multiple live job boards. Prioritize India-friendly remote roles and student opportunities."
+        description="Search live listings from multiple boards. Remote location eligibility varies—confirm it on the original posting."
       />
 
       {notice && <Notice className="mb-4">{notice}</Notice>}
@@ -98,7 +98,7 @@ export function JobsView() {
           />
           <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
             <input type="checkbox" checked={indiaFriendly} onChange={(e) => setIndiaFriendly(e.target.checked)} />
-            India-friendly / worldwide remote
+            India or remote (eligibility may vary)
           </label>
           <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
             <input type="checkbox" checked={studentFriendly} onChange={(e) => setStudentFriendly(e.target.checked)} />
