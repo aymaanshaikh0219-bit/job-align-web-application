@@ -27,7 +27,7 @@ export function JobsView() {
     const q = deferredQuery.trim().toLowerCase()
     return jobs
       .filter((j) => mode === 'All' || j.mode === mode)
-      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || (locationQuery.trim().toLowerCase() === 'india' && /\\b(india|mumbai|pune|bangalore|bengaluru|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|vizag|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysore|mysuru|remote in india|india remote)\\b/i.test(j.location))
+      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || (locationQuery.trim().toLowerCase() === 'india' && /\b(india|mumbai|pune|bangalore|bengaluru|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|vizag|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysore|mysuru|remote in india|india remote)\b/i.test(j.location))
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
       .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type} ${j.description}`))
