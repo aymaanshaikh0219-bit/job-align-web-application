@@ -12,6 +12,10 @@ type RemoteOkJob = {
   description?: string; tags?: string[]; url?: string; date?: string
   salary_min?: number | string; salary_max?: number | string
 }
+type Youth4workJob = {
+  id?: number | string; title?: string; company?: string; city?: string; type?: string;
+  experienceYears?: string; skills?: string; posted?: string; url?: string; salaryLakhsPerYear?: string;
+}
 type JobicyJob = {
   id?: number | string; jobTitle?: string; companyName?: string; jobGeo?: string
   jobType?: string[] | string; jobLevel?: string[] | string; jobDescription?: string
@@ -77,6 +81,23 @@ function mapRemoteOk(item: RemoteOkJob): Job {
     source: 'Remote OK', postedAt: item.date,
   }
 }
+function mapYouth4work(item: Youth4workJob): Job {
+  const title = stripHtml(item.title || 'Untitled role')
+  const location = item.city?.trim() || 'India'
+  const skills = typeof item.skills === 'string' ? item.skills.split(/[,;|]/).map(s => s.trim()).filter(Boolean) : []
+  const jobType = (item.type || '').toLowerCase()
+  const type = jobType.includes('intern') ? 'Internship' : jobType.includes('part') ? 'Part-time' : jobType.includes('remote') || jobType.includes('work-from-home') ? 'Remote' : 'Full-time'
+  const salaryText = item.salaryLakhsPerYear ? `₹${item.salaryLakhsPerYear} lakh/year` : 'Not disclosed'
+  return {
+    id: `youth4work-${item.id ?? title}`, title, company: item.company || 'Company not listed',
+    location: /work.from.home|remote/i.test(jobType) ? `Remote - India` : `${location}, India`,
+    type, mode: /work.from.home|remote/i.test(jobType) ? 'Remote' : 'Not specified',
+    salary: salaryText, experience: item.experienceYears || 'See listing',
+    skills: normalizeSkills(skills, title), description: skills.length ? `Skills: ${skills.join(', ')}` : '',
+    url: item.url || 'https://www.youth4work.com/jobs', source: 'Youth4work',
+    postedAt: item.posted,
+  }
+}
 function mapJobicy(item: JobicyJob): Job {
   const title = stripHtml(item.jobTitle || 'Untitled role')
   const description = stripHtml(item.jobDescription || '')
@@ -93,7 +114,7 @@ function mapJobicy(item: JobicyJob): Job {
   }
 }
 
-const INDIA_LOCATION_RE = /\b(india|indian|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote)\b/i
+const INDIA_LOCATION_RE = /\b(india|indian|pan india|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote|remote - india)\b/i
 
 function isIndiaListing(job: Job) {
   return INDIA_LOCATION_RE.test(job.location)
@@ -107,30 +128,29 @@ async function fetchJson<T>(url: string): Promise<T> {
 
 export async function getJobs(): Promise<JobsResponse> {
   const sources = await Promise.allSettled([
-    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=1'),
-    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=2'),
-    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=3'),
-    fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
-    fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
+    fetch('https://mcp.youth4work.com/api/v1/public/tools/search_jobs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ page: 1 }),
+      next: { revalidate: 900 },
+    }).then(async (r) => { if (!r.ok) throw new Error(`Youth4work returned ${r.status}`); return r.json() as Promise<{ results?: Youth4workJob[] }> }),
     fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50&geo=India'),
+    fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
-  for (const source of sources.slice(0, 3)) {
-    if (source.status === 'fulfilled') jobs.push(...((source.value as { data?: ArbeitnowJob[] }).data ?? []).filter((j) => j.title && j.url).map(mapArbeitnow))
-    else failed.push('Arbeitnow')
-  }
-  if (sources[3].status === 'fulfilled') jobs.push(...sources[3].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
+  if (sources[0].status === 'fulfilled') jobs.push(...(sources[0].value.results ?? []).filter(j => j.title && j.url).map(mapYouth4work))
+  else failed.push('Youth4work India')
+  if (sources[1].status === 'fulfilled') jobs.push(...(sources[1].value.jobs ?? []).filter(j => j.jobTitle && j.url).map(mapJobicy))
+  else failed.push('Jobicy India remote')
+  if (sources[2].status === 'fulfilled') jobs.push(...sources[2].value.filter(j => j.position && j.url && j.id).map(mapRemoteOk))
   else failed.push('Remote OK')
-  if (sources[4].status === 'fulfilled') jobs.push(...(sources[4].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
-  else failed.push('Jobicy global')
-  if (sources[5].status === 'fulfilled') jobs.push(...(sources[5].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
-  else failed.push('Jobicy India')
 
   const indiaOnly = jobs.filter(isIndiaListing)
-  const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job] as const)).values()]
-  const notice = deduped.length
-    ? `Aggregated India-only live listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be temporarily unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
-    : 'Job feeds are temporarily unavailable. Please try again shortly.'
+  const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`, job] as const)).values()]
+  const notice = failed.length === sources.length
+    ? 'Indian job sources are temporarily unreachable. Please retry in a little while.'
+    : deduped.length
+      ? `India-only listings from ${[...new Set(deduped.map((j) => j.source))].join(', ')}. Some sources may be unavailable: ${failed.length ? failed.join(', ') : 'none'}.`
+      : 'The connected sources are responding, but currently returned no India-matching jobs. Try a different keyword or check the direct job-board searches.'
   return { provider: 'live', jobs: deduped, notice }
 }
