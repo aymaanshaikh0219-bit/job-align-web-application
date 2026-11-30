@@ -13,7 +13,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BrandLogo, BrandMark } from '@/components/brand-logo'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { DemoBadge } from '@/components/ui-kit'
 import { useAppState } from '@/lib/app-store'
 import { theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -81,9 +80,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="rounded-lg border bg-muted/50 p-3 text-xs text-muted-foreground">
-          <DemoBadge label="Demo mode" />
+          <span className="inline-flex rounded-full border bg-background px-2 py-0.5 font-semibold">Local profile</span>
           <p className="mt-2 leading-relaxed">
-            No sign-in. Data stays in this browser. See{' '}
+            No sign-in. Your profile and saved jobs stay in this browser. See{' '}
             <Link href="/settings" className="font-medium text-primary underline-offset-2 hover:underline">
               status
             </Link>
@@ -110,9 +109,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <BrandMark className="size-8" />
             <span className="font-semibold">{theme.brandName}</span>
           </Link>
-          <DemoBadge className="lg:hidden" />
+          
           <p className="hidden text-sm text-muted-foreground lg:block">
-            {theme.projectLabel} · <span className="text-foreground">Live job listings via Arbeitnow</span>
+            {theme.projectLabel} · <span className="text-foreground">Live jobs from multiple boards</span>
           </p>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
