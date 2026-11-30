@@ -27,7 +27,7 @@ export function JobsView() {
     const q = deferredQuery.trim().toLowerCase()
     return jobs
       .filter((j) => mode === 'All' || j.mode === mode)
-      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || /remote|worldwide|anywhere|global/i.test(j.location))
+      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || (locationQuery.trim().toLowerCase() === 'india' && /india|mumbai|pune|bangalore|bengaluru|hyderabad|delhi|gurgaon|noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore/i.test(j.location)) || /remote|worldwide|anywhere|global/i.test(j.location))
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
       .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type} ${j.description}`))
@@ -135,11 +135,17 @@ export function JobsView() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<SearchX />}
-          title="No jobs match these filters"
-          description="Try a broader search or lower the minimum match."
-        />
+        <div className="rounded-xl border bg-card p-5 text-center">
+          <SearchX className="mx-auto mb-2 size-8 text-muted-foreground" />
+          <h2 className="font-semibold">No jobs match these filters in the current feed</h2>
+          <p className="mt-1 text-sm text-muted-foreground">JobAlign currently searches its loaded listings, not the entire internet. Try these live searches for your keyword and location:</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <a className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query.trim() || 'internship')}&location=${encodeURIComponent(locationQuery.trim() || 'India')}`}>LinkedIn</a>
+            <a className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted" target="_blank" rel="noopener noreferrer" href={`https://www.indeed.com/jobs?q=${encodeURIComponent(query.trim() || 'internship')}&l=${encodeURIComponent(locationQuery.trim() || 'India')}`}>Indeed</a>
+            <a className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted" target="_blank" rel="noopener noreferrer" href={`https://internshala.com/internships/keywords-${encodeURIComponent(query.trim() || 'internship').replace(/%20/g,'-')}/`}>Internshala</a>
+            <a className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/search?q=${encodeURIComponent(query.trim() + ' jobs ' + (locationQuery.trim() || 'India'))}`}>Google Jobs search</a>
+          </div>
+        </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {filtered.map((job) => (
