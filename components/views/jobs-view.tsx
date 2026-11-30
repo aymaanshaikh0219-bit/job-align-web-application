@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, SearchX } from 'lucide-react'
+import { Search, SearchX, ExternalLink } from 'lucide-react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
 import { EmptyState, Notice, PageHeader } from '@/components/ui-kit'
@@ -13,10 +13,10 @@ const sorts = { match: 'Best match', newest: 'Newest', title: 'Title A–Z' } as
 export function JobsView() {
   const { jobs, isLoading, error, notice } = useJobs()
   const [query, setQuery] = useState('')
+  const [locationQuery, setLocationQuery] = useState('India')
   const [mode, setMode] = useState<(typeof modes)[number]>('All')
   const [type, setType] = useState('All')
   const [minMatch, setMinMatch] = useState(0)
-  const [indiaFriendly, setIndiaFriendly] = useState(false)
   const [studentFriendly, setStudentFriendly] = useState(false)
   const [sort, setSort] = useState<keyof typeof sorts>('match')
   const deferredQuery = useDeferredValue(query)
@@ -27,6 +27,7 @@ export function JobsView() {
     const q = deferredQuery.trim().toLowerCase()
     return jobs
       .filter((j) => mode === 'All' || j.mode === mode)
+      .filter((j) => !locationQuery.trim() || j.location.toLowerCase().includes(locationQuery.trim().toLowerCase()) || /remote|worldwide|anywhere|global/i.test(j.location))
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
       .filter((j) => !indiaFriendly || /india|worldwide|anywhere|global|\bremote\b/i.test(j.location))
@@ -37,13 +38,13 @@ export function JobsView() {
           [j.title, j.company, j.location, j.description, ...j.skills].some((v) => v.toLowerCase().includes(q)),
       )
       .sort((a, b) => sort === 'match' ? b.match.score - a.match.score : sort === 'newest' ? new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime() : a.title.localeCompare(b.title))
-  }, [jobs, deferredQuery, mode, type, minMatch, indiaFriendly, studentFriendly, sort])
+  }, [jobs, deferredQuery, locationQuery, mode, type, minMatch, studentFriendly, sort])
 
   return (
     <div>
       <PageHeader
         title="Find jobs"
-        description="Search live listings from multiple boards. Remote location eligibility varies—confirm it on the original posting."
+        description="India-focused listings by default. Remote eligibility can vary—confirm on the original posting."
       />
 
       {notice && <Notice className="mb-4">{notice}</Notice>}
@@ -60,6 +61,24 @@ export function JobsView() {
             className="h-11 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           />
         </label>
+        <label className="relative block">
+          <span className="sr-only">Location</span>
+          <input
+            type="search"
+            value={locationQuery}
+            onChange={(e) => setLocationQuery(e.target.value)}
+            placeholder="Location (default: India)"
+            className="h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+          />
+        </label>
+        <a
+          href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query.trim() || 'internship')}&location=${encodeURIComponent(locationQuery.trim() || 'India')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center gap-2 self-start rounded-lg border px-3 text-sm font-medium hover:bg-muted"
+        >
+          Search on LinkedIn <ExternalLink className="size-4" />
+        </a>
 
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Work mode" className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1">
@@ -96,10 +115,7 @@ export function JobsView() {
             onChange={(v) => setSort(v as keyof typeof sorts)}
             options={Object.entries(sorts)}
           />
-          <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
-            <input type="checkbox" checked={indiaFriendly} onChange={(e) => setIndiaFriendly(e.target.checked)} />
-            India or remote (eligibility may vary)
-          </label>
+
           <label className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium">
             <input type="checkbox" checked={studentFriendly} onChange={(e) => setStudentFriendly(e.target.checked)} />
             Internships & entry-level
