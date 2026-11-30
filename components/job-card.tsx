@@ -71,7 +71,7 @@ export function JobCard({ job }: { job: MatchedJob }) {
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-1">
-        <span className="text-xs text-muted-foreground">Live listing · Arbeitnow</span>
+        <span className="text-xs text-muted-foreground">Live listing · {job.source}</span>
         <div className="relative z-10">
           <SaveButton job={job} />
         </div>
