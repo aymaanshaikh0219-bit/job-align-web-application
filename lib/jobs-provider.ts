@@ -39,7 +39,7 @@ const salary = (min?: number | string, max?: number | string, currency = 'USD') 
 }
 
 function normalizeSkills(tags: string[], text: string) {
-  return [...new Set([...tags, ...extractSkills(text)])].slice(0, 12)
+  return [...new Set(extractSkills(`${tags.join(' ')} ${text}`))].slice(0, 12)
 }
 
 function mapArbeitnow(item: ArbeitnowJob): Job {
