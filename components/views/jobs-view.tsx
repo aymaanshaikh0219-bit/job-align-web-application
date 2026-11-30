@@ -30,7 +30,7 @@ export function JobsView() {
       .filter((j) => type === 'All' || j.type === type)
       .filter((j) => j.match.score >= minMatch)
       .filter((j) => !indiaFriendly || /india|worldwide|anywhere|global|\bremote\b/i.test(j.location))
-      .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type}`))
+      .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type} ${j.description}`))
       .filter(
         (j) =>
           !q ||
