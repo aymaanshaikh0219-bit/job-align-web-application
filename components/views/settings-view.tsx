@@ -26,8 +26,8 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
       name: 'Job listings',
       status: liveJobs ? 'live' : 'demo',
       detail: liveJobs
-        ? 'Fetching real listings from the Adzuna API (refreshed every 15 minutes).'
-        : '12 sample listings. Add ADZUNA_APP_ID and ADZUNA_APP_KEY to switch to live jobs.',
+        ? 'Fetching real listings from Arbeitnow (refreshed every 30 minutes).'
+        : 'Live listings are currently unavailable.'
     },
     {
       name: 'Resume parsing',
@@ -99,7 +99,7 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
       <Card>
         <h2 className="font-semibold">Reset demo</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Restore the sample profile and clear saved jobs and resume text. Handy before a presentation.
+          Clear your profile, saved jobs and resume text from this browser.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {confirmReset ? (
@@ -124,7 +124,7 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
               onClick={() => setConfirmReset(true)}
               className="inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium hover:bg-muted"
             >
-              <RotateCcw className="size-4" /> Reset demo data
+              <RotateCcw className="size-4" /> Reset local data
             </button>
           )}
         </div>
