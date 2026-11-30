@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Check, ExternalLink, MapPin, SearchX, X } from 'lu
 import Link from 'next/link'
 import { SaveButton } from '@/components/job-card'
 import { buttonVariants } from '@/components/ui/button'
-import { Card, DemoBadge, EmptyState, Notice, ProgressRing } from '@/components/ui-kit'
+import { Card, EmptyState, Notice, ProgressRing } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
 import { useAppState } from '@/lib/app-store'
 import { learningLink, matchJob } from '@/lib/skills'
@@ -54,7 +54,6 @@ export function JobDetailView({ id }: { id: string }) {
             <h1 className="text-pretty text-xl font-semibold tracking-tight sm:text-2xl">{job.title}</h1>
             <p className="text-muted-foreground">{job.company}</p>
           </div>
-          {job.source === 'demo' && <DemoBadge label="Demo listing" className="hidden sm:inline-flex" />}
         </div>
 
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -64,16 +63,10 @@ export function JobDetailView({ id }: { id: string }) {
           <Meta label="Experience" value={job.experience} />
         </dl>
 
-        {job.source === 'demo' && (
-          <Notice>
-            This is a <strong>sample listing</strong> for demonstration. &quot;View on job platform&quot; opens a general search page, not a real
-            application.
-          </Notice>
-        )}
 
         <div className="flex flex-wrap gap-2">
           <a href={job.url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), 'h-10 px-4')}>
-            {job.source === 'demo' ? 'View on job platform' : 'Apply on Adzuna'} <ExternalLink />
+            Apply on employer site <ExternalLink />
           </a>
           <SaveButton job={job} withLabel />
         </div>
