@@ -8,14 +8,15 @@ import { actions } from '@/lib/app-store'
 import { theme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
-type Status = 'live' | 'demo' | 'off'
+type Status = 'live' | 'demo' | 'off' | 'local'
 
 const statusStyles: Record<Status, string> = {
   live: 'border-success/30 bg-success/10 text-success',
   demo: 'border-warning/30 bg-warning/10 text-warning',
   off: 'border-border bg-muted text-muted-foreground',
+  local: 'border-primary/25 bg-primary/5 text-primary',
 }
-const statusLabels: Record<Status, string> = { live: 'Live', demo: 'Demo', off: 'Not connected' }
+const statusLabels: Record<Status, string> = { live: 'Live', demo: 'Demo', off: 'Not connected', local: 'Local-only' }
 
 export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
   const dark = useIsDark()
@@ -46,8 +47,8 @@ export function SettingsView({ liveJobs }: { liveJobs: boolean }) {
     },
     {
       name: 'Data storage',
-      status: 'off',
-      detail: 'Profile, resume text and saved jobs live in this browser’s localStorage only. Clearing site data erases them.',
+      status: 'local',
+      detail: 'Profile, resume text and saved jobs are saved in this browser only. Clearing browser data erases them.',
     },
   ]
 
