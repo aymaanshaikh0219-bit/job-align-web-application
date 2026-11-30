@@ -11,7 +11,7 @@ const modes = ['All', 'Remote', 'Hybrid', 'On-site'] as const
 const sorts = { match: 'Best match', title: 'Title A–Z' } as const
 
 export function JobsView() {
-  const { jobs, isLoading, error, provider, notice } = useJobs()
+  const { jobs, isLoading, error, notice } = useJobs()
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState<(typeof modes)[number]>('All')
   const [type, setType] = useState('All')
@@ -39,15 +39,7 @@ export function JobsView() {
     <div>
       <PageHeader
         title="Find jobs"
-        description={
-          provider === 'demo' ? (
-            <span className="inline-flex flex-wrap items-center gap-2">
-              Showing sample listings for demonstration <DemoBadge />
-            </span>
-          ) : (
-            'Live listings from Adzuna, ranked by how well they match your skills.'
-          )
-        }
+        description="Live listings ranked by how well they match your skills."
       />
 
       {notice && <Notice className="mb-4">{notice}</Notice>}
