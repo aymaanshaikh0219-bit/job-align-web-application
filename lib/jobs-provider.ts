@@ -102,19 +102,23 @@ async function fetchJson<T>(url: string): Promise<T> {
 export async function getJobs(): Promise<JobsResponse> {
   const sources = await Promise.allSettled([
     fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=1'),
+    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=2'),
+    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api?page=3'),
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
     fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
     fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50&geo=India'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
-  if (sources[0].status === 'fulfilled') jobs.push(...(sources[0].value.data ?? []).filter((j) => j.title && j.url).map(mapArbeitnow))
-  else failed.push('Arbeitnow')
-  if (sources[1].status === 'fulfilled') jobs.push(...sources[1].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
+  for (const source of sources.slice(0, 3)) {
+    if (source.status === 'fulfilled') jobs.push(...((source.value as { data?: ArbeitnowJob[] }).data ?? []).filter((j) => j.title && j.url).map(mapArbeitnow))
+    else failed.push('Arbeitnow')
+  }
+  if (sources[3].status === 'fulfilled') jobs.push(...sources[3].value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
   else failed.push('Remote OK')
-  if (sources[2].status === 'fulfilled') jobs.push(...(sources[2].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
+  if (sources[4].status === 'fulfilled') jobs.push(...(sources[4].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
   else failed.push('Jobicy global')
-  if (sources[3].status === 'fulfilled') jobs.push(...(sources[3].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
+  if (sources[5].status === 'fulfilled') jobs.push(...(sources[5].value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
   else failed.push('Jobicy India')
 
   const deduped = [...new Map<string, Job>(jobs.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}`, job] as const)).values()]
