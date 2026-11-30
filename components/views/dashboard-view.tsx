@@ -30,6 +30,13 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-5">
+      {!isSampleProfile && profile.skills.length === 0 && (
+        <Notice tone="info">
+          Add your skills or upload a resume to get meaningful job-match scores and skill-gap suggestions.{' '}
+          <Link href="/resume" className="font-medium text-primary underline-offset-2 hover:underline">Upload resume</Link>
+        </Notice>
+      )}
+
       {isSampleProfile && (
         <Notice>
           <strong className="font-semibold">You&apos;re viewing a sample profile.</strong>{' '}
