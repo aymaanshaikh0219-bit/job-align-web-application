@@ -5,21 +5,21 @@ import { parseResume } from '@/lib/resume-parser'
 const MAX_BYTES = 5 * 1024 * 1024
 
 export async function POST(request: Request) {
-  const form = await request.formData().catch(() => null)
-  const file = form?.get('file')
-
-  if (!(file instanceof File)) {
-    return Response.json({ error: 'Please choose a resume file.' }, { status: 400 })
-  }
-  if (file.size > MAX_BYTES) {
-    return Response.json({ error: 'File is larger than 5 MB.' }, { status: 413 })
-  }
-
-  const ext = file.name.split('.').pop()?.toLowerCase()
-  const buffer = await file.arrayBuffer()
-
   try {
+    const form = await request.formData()
+    const file = form.get('file')
+
+    if (!(file instanceof File)) {
+      return Response.json({ error: 'Please choose a resume file.' }, { status: 400 })
+    }
+    if (file.size > MAX_BYTES) {
+      return Response.json({ error: 'File is larger than 5 MB.' }, { status: 413 })
+    }
+
+    const ext = file.name.split('.').pop()?.toLowerCase()
+    const buffer = await file.arrayBuffer()
     let text = ''
+
     if (ext === 'pdf') {
       const pdf = await getDocumentProxy(new Uint8Array(buffer))
       const result = await extractText(pdf, { mergePages: false })
@@ -40,8 +40,10 @@ export async function POST(request: Request) {
 
     text = text.slice(0, 50_000)
     if (!text.trim()) {
+      // The browser performs OCR on scanned PDFs so we don't need a native
+      // OCR binary in the serverless function.
       return Response.json(
-        { error: 'No text found. Scanned/image PDFs are not supported — try pasting the text instead.' },
+        { needsOcr: ext === 'pdf', error: ext === 'pdf' ? 'This PDF appears to be scanned. Trying OCR…' : 'No text found in this file.' },
         { status: 422 },
       )
     }
@@ -49,6 +51,6 @@ export async function POST(request: Request) {
     return Response.json({ text, parsed: parseResume(text) })
   } catch (error) {
     console.error('[resume] Failed to read file:', error)
-    return Response.json({ error: "Couldn't read that file. Try pasting the text instead." }, { status: 500 })
+    return Response.json({ error: "Couldn't read that file. Try another PDF/DOCX or paste the text." }, { status: 500 })
   }
 }
