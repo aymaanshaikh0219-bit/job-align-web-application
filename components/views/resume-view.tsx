@@ -14,6 +14,44 @@ import { cn } from '@/lib/utils'
 
 type Draft = ParsedResume & { fileName: string; text: string }
 
+async function readScannedPdfWithOcr(file: File): Promise<string> {
+  const [pdfjs, tesseract] = await Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('tesseract.js'),
+  ])
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
+    import.meta.url,
+  ).toString()
+
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise
+  if (pdf.numPages > 8) {
+    throw new Error('This scanned PDF has more than 8 pages. Please split it into smaller files and upload each part.')
+  }
+
+  const worker = await tesseract.createWorker('eng')
+  const pages: string[] = []
+  try {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber)
+      const viewport = page.getViewport({ scale: 1.7 })
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Your browser could not prepare this PDF for OCR.')
+      canvas.width = Math.ceil(viewport.width)
+      canvas.height = Math.ceil(viewport.height)
+      await page.render({ canvas, canvasContext: context, viewport }).promise
+      const result = await worker.recognize(canvas)
+      pages.push(result.data.text)
+      canvas.width = 0
+      canvas.height = 0
+    }
+  } finally {
+    await worker.terminate()
+  }
+  return pages.join('\\n').slice(0, 50_000)
+}
+
 export function ResumeView() {
   const { resume, profile, isSampleProfile } = useAppState()
   const [tab, setTab] = useState<'upload' | 'paste'>('upload')
@@ -33,6 +71,13 @@ export function ResumeView() {
       body.append('file', file)
       const res = await fetch('/api/resume', { method: 'POST', body })
       const data = await res.json()
+      if (!res.ok && data.needsOcr && file.type === 'application/pdf') {
+        const text = await readScannedPdfWithOcr(file)
+        if (!text.trim()) throw new Error('OCR could not read text from this scan. Try a clearer PDF or paste the resume text.')
+        setDraft({ ...parseResume(text), fileName: file.name, text })
+        setStatus('idle')
+        return
+      }
       if (!res.ok) throw new Error(data.error ?? 'Upload failed')
       setDraft({ ...(data.parsed as ParsedResume), fileName: file.name, text: data.text })
       setStatus('idle')
@@ -75,8 +120,8 @@ export function ResumeView() {
       />
 
       <Notice tone="info">
-        <strong>How parsing works:</strong> text is extracted on the server, then a rule-based parser (no AI) detects contact details,
-        education and known skills. The file itself is not stored — only the extracted text is kept in this browser.
+        <strong>How parsing works:</strong> text is extracted on the server; scanned PDFs use browser-based OCR as a fallback. A rule-based parser detects contact details,
+        education and known skills. The file itself is not stored yet — only the extracted text is kept in this browser.
       </Notice>
 
       {status === 'applied' && (
@@ -132,7 +177,7 @@ export function ResumeView() {
               <span className="grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
                 {status === 'loading' ? <LoaderCircle className="size-6 animate-spin" /> : <Upload className="size-6" />}
               </span>
-              <p className="mt-3 font-medium">{status === 'loading' ? 'Reading your resume…' : 'Drop your resume here'}</p>
+              <p className="mt-3 font-medium">{status === 'loading' ? 'Reading your resume… (OCR may take a little longer for scanned PDFs)' : 'Drop your resume here'}</p>
               <p className="mt-1 text-sm text-muted-foreground">PDF, DOCX or TXT · up to 5 MB</p>
               <input
                 ref={inputRef}
