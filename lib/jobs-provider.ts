@@ -141,7 +141,7 @@ function mapAdzuna(item: AdzunaJob, country: string): Job {
     location,
     type: typeFrom([...tags, title]),
     mode: /remote/i.test(`${location} ${description}`) ? 'Remote' : /hybrid/i.test(description) ? 'Hybrid' : 'Not specified',
-    salary: salary(item.salary_min, item.salary_max, country === 'in' ? 'INR' : 'USD'),
+    salary: salary(item.salary_min, item.salary_max, ({ in: 'INR', us: 'USD', gb: 'GBP', ca: 'CAD', au: 'AUD' } as Record<string, string>)[country] || 'USD'),
     experience: /intern|junior|entry.level|graduate|student|fresher/i.test(text) ? 'Entry-level friendly' : 'See listing',
     skills: normalizeSkills(tags, text),
     description,
@@ -224,8 +224,8 @@ export async function getJobs(): Promise<JobsResponse> {
         ) }
       })
     : []
-  const joobleRequest = process.env.JOOBLE_API_KEY
-    ? fetch('https://jooble.org/api/' + encodeURIComponent(process.env.JOOBLE_API_KEY), {
+  const joobleRequest = process.env.JOOBLE_IN_API_KEY
+    ? fetch('https://in.jooble.org/api/' + encodeURIComponent(process.env.JOOBLE_IN_API_KEY), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ keywords: 'jobs', location: 'India', ResultOnPage: 50 }),
