@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { Card, MatchBadge, PageHeader, ProgressRing, SkillChip } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
 import { useAppState } from '@/lib/app-store'
-import { analyzeSkillGaps } from '@/lib/skills'
+import { analyzeSkillGaps, skillCatalog } from '@/lib/skills'
 import { cn } from '@/lib/utils'
 
 const scopes = { top: 'Top 6 matches', all: 'All listed jobs', saved: 'Saved jobs' } as const
@@ -15,6 +15,13 @@ export function SkillsView() {
   const { jobs, isLoading } = useJobs()
   const { profile, savedJobs } = useAppState()
   const [scope, setScope] = useState<keyof typeof scopes>('top')
+  const [field, setField] = useState('All fields')
+  const [search, setSearch] = useState('')
+  const fields = useMemo(() => ['All fields', ...Array.from(new Set(skillCatalog.map((item) => item.category))).sort()], [])
+  const exploreSkills = useMemo(() => skillCatalog.filter((item) =>
+    (field === 'All fields' || item.category === field) &&
+    (!search.trim() || `${item.name} ${item.category} ${(item.aliases ?? []).join(' ')}`.toLowerCase().includes(search.toLowerCase()))
+  ), [field, search])
 
   const ranked = useMemo(() => [...jobs].sort((a, b) => b.match.score - a.match.score), [jobs])
   const scoped = useMemo(() => {
@@ -125,6 +132,46 @@ export function SkillsView() {
             ))}
           </ol>
         )}
+      </Card>
+
+      <Card>
+        <div className="flex flex-col gap-2">
+          <div>
+            <h2 className="font-semibold">Explore skills across every field</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Browse learning topics for business, finance, healthcare, education, engineering, creative work, trades, science and more — not just technology.
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="text-sm">
+              <span className="mb-1 block text-muted-foreground">Study or career field</span>
+              <select value={field} onChange={(event) => setField(event.target.value)} className="h-10 w-full rounded-lg border bg-background px-3">
+                {fields.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">
+              <span className="mb-1 block text-muted-foreground">Find a skill</span>
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. accounting, biology, design" className="h-10 w-full rounded-lg border bg-background px-3" />
+            </label>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {exploreSkills.map((item) => {
+            const alreadyHave = profile.skills.some((skill) => skill.toLowerCase() === item.name.toLowerCase())
+            return (
+              <div key={item.name} className="flex min-w-0 flex-col justify-between gap-3 rounded-lg border p-3">
+                <div>
+                  <p className="font-medium">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.category}{alreadyHave ? ' · In your skills' : ''}</p>
+                </div>
+                <a href={item.resource} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                  <BookOpen className="size-3.5" /> Learning resource <ExternalLink className="size-3" />
+                </a>
+              </div>
+            )
+          })}
+          {exploreSkills.length === 0 && <p className="text-sm text-muted-foreground">No matching skills. Try another search.</p>}
+        </div>
       </Card>
 
       {scoped.length > 0 && (
