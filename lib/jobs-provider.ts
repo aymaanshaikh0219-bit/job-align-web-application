@@ -157,6 +157,8 @@ export async function getJobs(): Promise<JobsResponse> {
   const sources = await Promise.allSettled([
     ...youthRequests,
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
+    fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api'),
+    fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
   ])
   const jobs: Job[] = []
   const failed: string[] = []
@@ -165,17 +167,32 @@ export async function getJobs(): Promise<JobsResponse> {
       jobs.push(...(source.value.results ?? []).filter((j) => j.title && j.url).map(mapYouth4work))
     } else failed.push('Youth4work India')
   }
-  const remoteSource = sources[sources.length - 1]
+
+  const remoteSource = sources[youthRequests.length]
   if (remoteSource.status === 'fulfilled') {
     jobs.push(...remoteSource.value.filter((j) => j.position && j.url && j.id).map(mapRemoteOk))
   } else failed.push('Remote OK')
 
-  const indiaOnly = jobs.filter(isIndiaListing)
-  const deduped = [...new Map<string, Job>(indiaOnly.map((job) => [`${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`, job] as const)).values()]
+  const arbeitnowSource = sources[youthRequests.length + 1]
+  if (arbeitnowSource.status === 'fulfilled') {
+    jobs.push(...(arbeitnowSource.value.data ?? []).filter((j) => j.title && j.url).map(mapArbeitnow))
+  } else failed.push('Arbeitnow')
+
+  const jobicySource = sources[youthRequests.length + 2]
+  if (jobicySource.status === 'fulfilled') {
+    jobs.push(...(jobicySource.value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
+  } else failed.push('Jobicy')
+
+  // Keep both Indian and international results. Each record retains the
+  // provider label and original listing URL for source transparency.
+  const deduped = [...new Map<string, Job>(jobs.map((job) => [
+    `${job.title.toLowerCase()}|${job.company.toLowerCase()}|${job.location.toLowerCase()}`,
+    job,
+  ] as const)).values()]
   const notice = deduped.length
-    ? `Loaded ${deduped.length} unique India-focused listings from paginated job feeds. Some feeds may be unavailable: ${failed.length ? [...new Set(failed)].join(', ') : 'none'}.`
+    ? `Loaded ${deduped.length} unique India and international listings. Some feeds may be unavailable: ${failed.length ? [...new Set(failed)].join(', ') : 'none'}.`
     : failed.length
-      ? `Indian job feeds failed to respond (${[...new Set(failed)].join(', ')}). Please retry shortly.`
-      : 'The job feeds returned no listings this time. Try a different search or refresh shortly.'
+      ? `Job feeds failed to respond (${[...new Set(failed)].join(', ')}). Please retry shortly.`
+      : 'The job feeds returned no listings this time. Try refreshing shortly.'
   return { provider: 'live', jobs: deduped, notice }
 }
