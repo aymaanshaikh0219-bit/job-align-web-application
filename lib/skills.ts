@@ -2,7 +2,7 @@ import type { Job } from './types'
 
 export type SkillInfo = {
   name: string
-  category: 'Development' | 'Data' | 'Design' | 'Cloud' | 'Professional'
+  category: 'Development' | 'Data' | 'Design' | 'Cloud' | 'Professional' | 'Business' | 'Finance' | 'Healthcare' | 'Education' | 'Engineering' | 'Marketing' | 'Hospitality' | 'Law' | 'Science' | 'Creative' | 'Trades' | 'Agriculture' | 'Logistics' | 'Public Service'
   resource: string
   aliases?: string[]
 }
@@ -39,6 +39,56 @@ export const skillCatalog: SkillInfo[] = [
   { name: 'Linux', category: 'Cloud', resource: 'https://linuxjourney.com/' },
   { name: 'Communication', category: 'Professional', resource: 'https://www.coursera.org/learn/wharton-communication-skills', aliases: ['communication skills'] },
   { name: 'Teamwork', category: 'Professional', resource: 'https://www.atlassian.com/team-playbook', aliases: ['collaboration'] },
+
+  { name: 'Project Management', category: 'Business', resource: 'https://www.pmi.org/about/learn-about-pmi/what-is-project-management', aliases: ['project planning'] },
+  { name: 'Business Communication', category: 'Business', resource: 'https://www.coursera.org/learn/wharton-communication-skills' },
+  { name: 'Entrepreneurship', category: 'Business', resource: 'https://www.sba.gov/business-guide' },
+  { name: 'Operations Management', category: 'Business', resource: 'https://www.open.edu/openlearn/money-business' },
+  { name: 'Accounting', category: 'Finance', resource: 'https://www.accountingcoach.com/' },
+  { name: 'Bookkeeping', category: 'Finance', resource: 'https://www.accountingcoach.com/bookkeeping/explanation' },
+  { name: 'Financial Literacy', category: 'Finance', resource: 'https://www.khanacademy.org/college-careers-more/personal-finance' },
+  { name: 'Financial Analysis', category: 'Finance', resource: 'https://www.cfainstitute.org/en/programs/investment-foundations' },
+  { name: 'Customer Service', category: 'Professional', resource: 'https://www.coursera.org/learn/customer-service-fundamentals', aliases: ['client service'] },
+  { name: 'Sales', category: 'Business', resource: 'https://academy.hubspot.com/courses/sales' },
+  { name: 'Digital Marketing', category: 'Marketing', resource: 'https://skillshop.withgoogle.com/', aliases: ['online marketing'] },
+  { name: 'SEO', category: 'Marketing', resource: 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide', aliases: ['search engine optimization'] },
+  { name: 'Content Writing', category: 'Marketing', resource: 'https://owl.purdue.edu/owl/general_writing/index.html', aliases: ['copywriting'] },
+  { name: 'Social Media Marketing', category: 'Marketing', resource: 'https://academy.hubspot.com/courses/social-media' },
+  { name: 'Graphic Design', category: 'Creative', resource: 'https://www.canva.com/designschool/' },
+  { name: 'Photography', category: 'Creative', resource: 'https://www.adobe.com/creativecloud/photography/discover.html' },
+  { name: 'Video Editing', category: 'Creative', resource: 'https://www.blackmagicdesign.com/products/davinciresolve/training' },
+  { name: 'Public Speaking', category: 'Professional', resource: 'https://www.toastmasters.org/resources/public-speaking-tips' },
+  { name: 'Teaching Methods', category: 'Education', resource: 'https://www.open.edu/openlearn/education-development' },
+  { name: 'Lesson Planning', category: 'Education', resource: 'https://www.edutopia.org/' },
+  { name: 'Tutoring', category: 'Education', resource: 'https://www.khanacademy.org/coach-res' },
+  { name: 'First Aid', category: 'Healthcare', resource: 'https://www.redcross.org/take-a-class/first-aid' },
+  { name: 'Medical Terminology', category: 'Healthcare', resource: 'https://medlineplus.gov/medicalwords.html' },
+  { name: 'Patient Communication', category: 'Healthcare', resource: 'https://www.ahrq.gov/health-literacy/professional-training/index.html' },
+  { name: 'Anatomy', category: 'Healthcare', resource: 'https://openstax.org/details/books/anatomy-and-physiology-2e' },
+  { name: 'Mechanical Engineering', category: 'Engineering', resource: 'https://www.khanacademy.org/science/physics' },
+  { name: 'Electrical Fundamentals', category: 'Engineering', resource: 'https://www.allaboutcircuits.com/textbook/' },
+  { name: 'CAD', category: 'Engineering', resource: 'https://www.autodesk.com/learning' },
+  { name: 'Mathematics', category: 'Science', resource: 'https://www.khanacademy.org/math' },
+  { name: 'Biology', category: 'Science', resource: 'https://openstax.org/subjects/science' },
+  { name: 'Chemistry', category: 'Science', resource: 'https://chem.libretexts.org/' },
+  { name: 'Research Methods', category: 'Science', resource: 'https://www.open.edu/openlearn/' },
+  { name: 'Legal Research', category: 'Law', resource: 'https://www.law.cornell.edu/wex' },
+  { name: 'Legal Writing', category: 'Law', resource: 'https://www.law.cornell.edu/wex' },
+  { name: 'Food Safety', category: 'Hospitality', resource: 'https://www.who.int/health-topics/food-safety' },
+  { name: 'Event Planning', category: 'Hospitality', resource: 'https://www.eventbrite.com/blog/' },
+  { name: 'Hotel Operations', category: 'Hospitality', resource: 'https://www.alison.com/tag/hospitality' },
+  { name: 'Inventory Management', category: 'Logistics', resource: 'https://www.investopedia.com/terms/i/inventory-management.asp' },
+  { name: 'Supply Chain Management', category: 'Logistics', resource: 'https://www.ascm.org/learning-development/' },
+  { name: 'Driving Safety', category: 'Logistics', resource: 'https://www.morth.nic.in/road-safety' },
+  { name: 'Carpentry', category: 'Trades', resource: 'https://www.familyhandyman.com/list/carpentry-skills/' },
+  { name: 'Plumbing Fundamentals', category: 'Trades', resource: 'https://www.careeronestop.org/' },
+  { name: 'Welding Fundamentals', category: 'Trades', resource: 'https://www.aws.org/education' },
+  { name: 'Crop Science', category: 'Agriculture', resource: 'https://www.fao.org/elearning/' },
+  { name: 'Soil Science', category: 'Agriculture', resource: 'https://www.fao.org/soils-portal/soil-survey/soil-classification/en/' },
+  { name: 'Public Administration', category: 'Public Service', resource: 'https://www.open.edu/openlearn/money-business' },
+  { name: 'Policy Research', category: 'Public Service', resource: 'https://www.un.org/en/academic-impact' },
+  { name: 'Leadership', category: 'Professional', resource: 'https://www.coursera.org/learn/leadership-skills' },
+
 ]
 
 const catalogByName = new Map(skillCatalog.map((s) => [s.name.toLowerCase(), s]))
