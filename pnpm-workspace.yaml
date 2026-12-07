@@ -4,5 +4,5 @@ minimumReleaseAgeExclude:
   - '@next/*'
   - next
 
-onlyBuiltDependencies:
-  - tesseract.js
+allowBuilds:
+  tesseract.js: true
