@@ -17,6 +17,17 @@ type Youth4workJob = {
   experienceYears?: string; skills?: string; posted?: string; url?: string; salaryLakhsPerYear?: string | number;
   summary?: string; description?: string;
 }
+
+type AdzunaJob = {
+  id?: number | string; title?: string; description?: string; redirect_url?: string
+  created?: string; company?: { display_name?: string }; location?: { display_name?: string }
+  salary_min?: number; salary_max?: number; contract_type?: string; contract_time?: string
+}
+type JoobleJob = {
+  id?: string; title?: string; company?: string; location?: string; type?: string
+  snippet?: string; link?: string; updated?: string
+}
+
 type JobicyJob = {
   id?: number | string; jobTitle?: string; companyName?: string; jobGeo?: string
   jobType?: string[] | string; jobLevel?: string[] | string; jobDescription?: string
@@ -116,6 +127,50 @@ function mapJobicy(item: JobicyJob): Job {
   }
 }
 
+
+function mapAdzuna(item: AdzunaJob, country: string): Job {
+  const title = stripHtml(item.title || 'Untitled role')
+  const description = stripHtml(item.description || '')
+  const location = item.location?.display_name || country.toUpperCase()
+  const tags = [item.contract_type || '', item.contract_time || ''].filter(Boolean)
+  const text = `${title} ${description} ${tags.join(' ')}`
+  return {
+    id: `adzuna-${country}-${item.id ?? title}`,
+    title,
+    company: item.company?.display_name || 'Company not listed',
+    location,
+    type: typeFrom([...tags, title]),
+    mode: /remote/i.test(`${location} ${description}`) ? 'Remote' : /hybrid/i.test(description) ? 'Hybrid' : 'Not specified',
+    salary: salary(item.salary_min, item.salary_max, country === 'in' ? 'INR' : 'USD'),
+    experience: /intern|junior|entry.level|graduate|student|fresher/i.test(text) ? 'Entry-level friendly' : 'See listing',
+    skills: normalizeSkills(tags, text),
+    description,
+    url: item.redirect_url || 'https://www.adzuna.com/',
+    source: 'Adzuna',
+    postedAt: item.created,
+  }
+}
+function mapJooble(item: JoobleJob): Job {
+  const title = stripHtml(item.title || 'Untitled role')
+  const description = stripHtml(item.snippet || '')
+  const text = `${title} ${description} ${item.type || ''}`
+  return {
+    id: `jooble-${item.id ?? item.link ?? title}`,
+    title,
+    company: item.company || 'Company not listed',
+    location: item.location || 'Location not specified',
+    type: typeFrom([item.type || '', title]),
+    mode: /remote/i.test(`${item.location || ''} ${description}`) ? 'Remote' : 'Not specified',
+    salary: 'Not disclosed',
+    experience: /intern|junior|entry.level|graduate|student|fresher/i.test(text) ? 'Entry-level friendly' : 'See listing',
+    skills: normalizeSkills([], text),
+    description,
+    url: item.link || 'https://jooble.org/',
+    source: 'Jooble',
+    postedAt: item.updated,
+  }
+}
+
 const INDIA_LOCATION_RE = /\b(india|indian|pan india|mumbai|pune|bengaluru|bangalore|hyderabad|delhi|new delhi|gurugram|gurgaon|noida|greater noida|chennai|kolkata|ahmedabad|jaipur|kochi|indore|lucknow|bhopal|chandigarh|coimbatore|visakhapatnam|vizag|thiruvananthapuram|trivandrum|vadodara|surat|nagpur|nashik|patna|ranchi|dehradun|guwahati|mysuru|mysore|mangalore|manipal|remote in india|india remote|remote - india)\b/i
 
 function isIndiaListing(job: Job) {
@@ -154,11 +209,40 @@ export async function getJobs(): Promise<JobsResponse> {
   const youthRequests = searchPools.flatMap(({ query, pages }) =>
     Array.from({ length: pages }, (_, i) => youthSearch(query, i + 1))
   )
+  const adzunaMarkets = ['in', 'us', 'gb', 'ca', 'au']
+  const adzunaRequests = process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY
+    ? adzunaMarkets.map(async (country) => {
+        const params = new URLSearchParams({
+          app_id: process.env.ADZUNA_APP_ID!,
+          app_key: process.env.ADZUNA_APP_KEY!,
+          results_per_page: '50',
+          what: 'jobs',
+          'content-type': 'application/json',
+        })
+        return { country, data: await fetchJson<{ results?: AdzunaJob[] }>(
+          `https://api.adzuna.com/v1/api/jobs/${country}/search/1?${params.toString()}`,
+        ) }
+      })
+    : []
+  const joobleRequest = process.env.JOOBLE_API_KEY
+    ? fetch('https://jooble.org/api/' + encodeURIComponent(process.env.JOOBLE_API_KEY), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ keywords: 'jobs', location: 'India', ResultOnPage: 50 }),
+        next: { revalidate: 1800 },
+      }).then(async (response) => {
+        if (!response.ok) throw new Error(`Jooble returned ${response.status}`)
+        return response.json() as Promise<{ jobs?: JoobleJob[] }>
+      })
+    : Promise.resolve(null)
+
   const sources = await Promise.allSettled([
     ...youthRequests,
     fetchJson<RemoteOkJob[]>('https://remoteok.com/api'),
     fetchJson<{ data?: ArbeitnowJob[] }>('https://www.arbeitnow.com/api/job-board-api'),
     fetchJson<{ jobs?: JobicyJob[] }>('https://jobicy.com/api/v2/remote-jobs?count=50'),
+    ...adzunaRequests,
+    joobleRequest,
   ])
   const jobs: Job[] = []
   const failed: string[] = []
@@ -182,6 +266,20 @@ export async function getJobs(): Promise<JobsResponse> {
   if (jobicySource.status === 'fulfilled') {
     jobs.push(...(jobicySource.value.jobs ?? []).filter((j) => j.jobTitle && j.url).map(mapJobicy))
   } else failed.push('Jobicy')
+
+  const adzunaStart = youthRequests.length + 3
+  for (let index = 0; index < adzunaRequests.length; index += 1) {
+    const result = sources[adzunaStart + index]
+    if (result.status === 'fulfilled') {
+      const value = result.value as { country: string; data: { results?: AdzunaJob[] } }
+      jobs.push(...(value.data.results ?? []).filter((job) => job.title && job.redirect_url).map((job) => mapAdzuna(job, value.country)))
+    } else failed.push('Adzuna')
+  }
+
+  const joobleResult = sources[adzunaStart + adzunaRequests.length]
+  if (joobleResult?.status === 'fulfilled' && joobleResult.value) {
+    jobs.push(...((joobleResult.value as { jobs?: JoobleJob[] }).jobs ?? []).filter((job) => job.title && job.link).map(mapJooble))
+  } else if (joobleResult?.status === 'rejected') failed.push('Jooble')
 
   // Keep both Indian and international results. Each record retains the
   // provider label and original listing URL for source transparency.
