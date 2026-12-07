@@ -49,7 +49,7 @@ async function readScannedPdfWithOcr(file: File): Promise<string> {
   } finally {
     await worker.terminate()
   }
-  return pages.join('\\n').slice(0, 50_000)
+  return pages.join('\n').slice(0, 50_000)
 }
 
 export function ResumeView() {
@@ -71,7 +71,7 @@ export function ResumeView() {
       body.append('file', file)
       const res = await fetch('/api/resume', { method: 'POST', body })
       const data = await res.json()
-      if (!res.ok && data.needsOcr && file.type === 'application/pdf') {
+      if (!res.ok && data.needsOcr && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
         const text = await readScannedPdfWithOcr(file)
         if (!text.trim()) throw new Error('OCR could not read text from this scan. Try a clearer PDF or paste the resume text.')
         setDraft({ ...parseResume(text), fileName: file.name, text })
