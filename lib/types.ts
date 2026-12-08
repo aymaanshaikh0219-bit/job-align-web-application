@@ -29,6 +29,8 @@ export type Profile = {
   headline: string
   location: string
   education: string
+  educationStream: string
+  careerInterests: string[]
   experience: string
   preferredRoles: string
   skills: string[]
