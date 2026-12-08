@@ -30,7 +30,7 @@ export function SkillsView() {
     return ranked.slice(0, 6)
   }, [ranked, scope, savedJobs])
 
-  const gaps = useMemo(() => analyzeSkillGaps(scoped, profile.skills), [scoped, profile.skills])
+  const gaps = useMemo(() => analyzeSkillGaps(scoped, profile.skills).slice(0, 5), [scoped, profile.skills])
   const readiness = scoped.length ? Math.round(scoped.reduce((s, j) => s + j.match.score, 0) / scoped.length) : 0
 
   return (
