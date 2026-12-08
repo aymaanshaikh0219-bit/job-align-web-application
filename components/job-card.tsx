@@ -49,6 +49,7 @@ export function JobCard({ job }: { job: MatchedJob }) {
             </Link>
           </h3>
           <p className="truncate text-sm text-muted-foreground">{job.company}</p>
+          {job.careerFit >= 10 && <p className="mt-1 text-xs font-medium text-primary">Relevant to your study stream / interests</p>}
         </div>
         <MatchBadge score={job.match.score} />
       </div>
