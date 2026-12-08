@@ -39,9 +39,20 @@ function careerFitFor(job: Job, educationStream: string, interests: string[]) {
   const stream = educationStream.toLowerCase()
   const key = Object.keys(STREAM_TERMS).find((candidate) => stream.includes(candidate))
   const streamTerms = key ? STREAM_TERMS[key] : []
+  const matchesTerm = (term: string) => {
+    const escaped = term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function careerFitFor(job: Job, educationStream: string, interests: string[]) {
+  const text = [job.title, job.company, job.description, job.location, ...job.skills].join(' ').toLowerCase()
+  const stream = educationStream.toLowerCase()
+  const key = Object.keys(STREAM_TERMS).find((candidate) => stream.includes(candidate))
+  const streamTerms = key ? STREAM_TERMS[key] : []
   const streamHits = streamTerms.filter((term) => text.includes(term)).length
   const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
-  const interestHits = interestTerms.filter((term) => text.includes(term)).length
+  const interestHits = interestTerms.filter((term) => text.includes(term)).length')
+    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(text)
+  }
+  const streamHits = streamTerms.filter(matchesTerm).length
+  const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
+  const interestHits = interestTerms.filter(matchesTerm).length
   if (!streamTerms.length && !interestTerms.length) return 0
   const streamScore = streamTerms.length ? Math.round((streamHits / Math.max(streamTerms.length, 1)) * 60) : 0
   const interestScore = interestTerms.length ? Math.round((interestHits / interestTerms.length) * 40) : 0
