@@ -24,7 +24,7 @@ export function SkillsView() {
     (!search.trim() || `${item.name} ${item.category} ${(item.aliases ?? []).join(' ')}`.toLowerCase().includes(search.toLowerCase()))
   ), [field, search])
 
-  const ranked = useMemo(() => [...jobs].sort((a, b) => b.match.score - a.match.score), [jobs])
+  const ranked = useMemo(() => [...jobs].sort((a, b) => b.careerFit - a.careerFit || b.match.score - a.match.score), [jobs])
   const scoped = useMemo(() => {
     if (scope === 'all') return ranked
     if (scope === 'saved') return ranked.filter((j) => savedJobs.some((s) => s.id === j.id))
