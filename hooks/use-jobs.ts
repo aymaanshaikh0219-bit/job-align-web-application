@@ -39,12 +39,9 @@ function careerFitFor(job: Job, educationStream: string, interests: string[]) {
   const stream = educationStream.toLowerCase()
   const key = Object.keys(STREAM_TERMS).find((candidate) => stream.includes(candidate))
   const streamTerms = key ? STREAM_TERMS[key] : []
-  const matchesTerm = (term: string) => {
-    const escaped = term.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function careerFitFor(job: Job, educationStream: string, interests: string[]) {
-  const text = [job.title, job.company, job.description, job.location, ...job.skills].join(' ').toLowerCase()
-  const stream = educationStream.toLowerCase()
-  const key = Object.keys(STREAM_TERMS).find((candidate) => stream.includes(candidate))
-  const streamTerms = key ? STREAM_TERMS[key] : []
+  const matchesTerm = (term: string) => term === 'hr'
+    ? /(^|[^a-z0-9])hr([^a-z0-9]|$)/i.test(text)
+    : text.includes(term)
   const streamHits = streamTerms.filter((term) => text.includes(term)).length
   const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
   const interestHits = interestTerms.filter((term) => text.includes(term)).length')
