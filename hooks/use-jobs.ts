@@ -42,16 +42,11 @@ function careerFitFor(job: Job, educationStream: string, interests: string[]) {
   const matchesTerm = (term: string) => term === 'hr'
     ? /(^|[^a-z0-9])hr([^a-z0-9]|$)/i.test(text)
     : text.includes(term)
-  const streamHits = streamTerms.filter((term) => text.includes(term)).length
-  const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
-  const interestHits = interestTerms.filter((term) => text.includes(term)).length')
-    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(text)
-  }
   const streamHits = streamTerms.filter(matchesTerm).length
   const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
   const interestHits = interestTerms.filter(matchesTerm).length
   if (!streamTerms.length && !interestTerms.length) return 0
-  const streamScore = streamTerms.length ? Math.round((streamHits / Math.max(streamTerms.length, 1)) * 60) : 0
+  const streamScore = streamTerms.length ? Math.round((streamHits / streamTerms.length) * 60) : 0
   const interestScore = interestTerms.length ? Math.round((interestHits / interestTerms.length) * 40) : 0
   return Math.min(100, streamScore + interestScore)
 }
