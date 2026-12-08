@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { Card, MatchBadge, PageHeader, ProgressRing, SkillChip } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
+import { FeedbackRating } from '@/components/feedback-rating'
 import { useAppState } from '@/lib/app-store'
 import { analyzeSkillGaps, skillCatalog } from '@/lib/skills'
 import { cn } from '@/lib/utils'
@@ -200,6 +201,7 @@ export function SkillsView() {
           </ul>
         </Card>
       )}
+      <FeedbackRating />
     </div>
   )
 }
