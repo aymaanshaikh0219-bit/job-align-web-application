@@ -35,7 +35,18 @@ function load() {
   loaded = true
   try {
     const raw = window.localStorage.getItem(storageKey())
-    if (raw) state = { ...defaultState, ...JSON.parse(raw) }
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AppState>
+      state = {
+        ...defaultState,
+        ...parsed,
+        profile: {
+          ...defaultState.profile,
+          ...(parsed.profile ?? {}),
+          careerInterests: Array.isArray(parsed.profile?.careerInterests) ? parsed.profile.careerInterests : [],
+        },
+      }
+    }
   } catch {
     state = defaultState
   }
