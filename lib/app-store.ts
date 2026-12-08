@@ -13,7 +13,7 @@ export type AppState = {
 
 const STORAGE_KEY = 'jobalign-local-state-v2'
 const defaultState: AppState = {
-  profile: { name: '', email: '', phone: '', headline: '', location: '', education: '', experience: '', preferredRoles: '', skills: [] },
+  profile: { name: '', email: '', phone: '', headline: '', location: '', education: '', educationStream: '', careerInterests: [], experience: '', preferredRoles: '', skills: [] },
   isSampleProfile: false,
   savedJobs: [],
   resume: null,
@@ -77,6 +77,8 @@ async function syncCurrentState() {
     headline: profile.headline || null,
     location: profile.location || null,
     education: profile.education || null,
+    education_stream: profile.educationStream || null,
+    career_interests: profile.careerInterests,
     experience: profile.experience || null,
     preferred_roles: profile.preferredRoles || null,
     skills: profile.skills,
@@ -115,6 +117,8 @@ async function loadRemoteUser(userId: string) {
       headline: profile.headline ?? '',
       location: profile.location ?? '',
       education: profile.education ?? '',
+      educationStream: profile.education_stream ?? '',
+      careerInterests: profile.career_interests ?? [],
       experience: profile.experience ?? '',
       preferredRoles: profile.preferred_roles ?? '',
       skills: profile.skills ?? [],
