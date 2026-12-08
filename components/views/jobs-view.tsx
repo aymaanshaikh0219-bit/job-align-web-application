@@ -8,7 +8,7 @@ import { useJobs } from '@/hooks/use-jobs'
 import { cn } from '@/lib/utils'
 
 const modes = ['All', 'Remote', 'Hybrid', 'On-site'] as const
-const sorts = { match: 'Best match', newest: 'Newest', title: 'Title A–Z' } as const
+const sorts = { career: 'Career fit', match: 'Skill match', newest: 'Newest', title: 'Title A–Z' } as const
 
 export function JobsView() {
   const { jobs, isLoading, error, notice } = useJobs()
@@ -18,7 +18,7 @@ export function JobsView() {
   const [type, setType] = useState('All')
   const [minMatch, setMinMatch] = useState(0)
   const [studentFriendly, setStudentFriendly] = useState(false)
-  const [sort, setSort] = useState<keyof typeof sorts>('match')
+  const [sort, setSort] = useState<keyof typeof sorts>('career')
   const deferredQuery = useDeferredValue(query)
 
   const types = useMemo(() => ['All', ...new Set(jobs.map((j) => j.type))], [jobs])
@@ -39,6 +39,7 @@ export function JobsView() {
       .filter((j) => !studentFriendly || /intern|entry.level|junior|graduate|trainee|student|fresher/i.test(`${j.title} ${j.experience} ${j.type} ${j.description}`))
       .filter((j) => !q || [j.title, j.company, j.location, j.description, ...j.skills].some((v) => v.toLowerCase().includes(q)))
       .sort((a, b) => {
+        if (sort === 'career') return b.careerFit - a.careerFit || b.match.score - a.match.score
         if (sort === 'match') return b.match.score - a.match.score
         if (sort === 'newest') return new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime()
         return a.title.localeCompare(b.title)
