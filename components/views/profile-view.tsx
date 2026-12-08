@@ -90,6 +90,27 @@ export function ProfileView() {
               />
             </label>
           ))}
+          <label className="text-sm">
+            <span className="font-medium">Study stream / qualification</span>
+            <select
+              value={form.educationStream}
+              onChange={(e) => { setForm({ ...form, educationStream: e.target.value }); setSaved(false) }}
+              className="mt-1 h-10 w-full rounded-lg border bg-background px-3"
+            >
+              <option value="">Choose your stream</option>
+              {['BMS / Management','BBA / Business','BCom / Commerce','BA / Arts & Humanities','BSc / Science','Healthcare / Medicine','Law','Engineering','Diploma / ITI / Trades','Agriculture','Hospitality / Tourism','Other'].map((stream) => <option key={stream} value={stream}>{stream}</option>)}
+            </select>
+          </label>
+          <label className="text-sm sm:col-span-2">
+            <span className="font-medium">Fields you're interested in</span>
+            <input
+              value={form.careerInterests.join(', ')}
+              placeholder="e.g. HR, marketing, finance, teaching (separate with commas)"
+              onChange={(e) => { setForm({ ...form, careerInterests: e.target.value.split(',').map((v) => v.trim()).filter(Boolean) }); setSaved(false) }}
+              className="mt-1 h-10 w-full rounded-lg border bg-background px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            />
+            <span className="mt-1 block text-xs text-muted-foreground">Choose interests that match the careers you'd like to explore.</span>
+          </label>
         </div>
       </Card>
 
