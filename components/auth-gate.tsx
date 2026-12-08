@@ -98,8 +98,8 @@ export function AuthGate() {
                 <input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3" />
               </label>
               <label className="block text-sm font-medium">Password
-                <input required minLength={8} type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3" />
-                {mode === 'signup' && <span className="mt-1 block text-xs text-muted-foreground">Use at least 8 characters.</span>}
+                <input required minLength={mode === 'signup' ? 12 : 1} pattern={mode === 'signup' ? '(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{12,}' : undefined} title={mode === 'signup' ? 'Use at least 12 characters with uppercase, lowercase, and a number.' : undefined} type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3" />
+                {mode === 'signup' && <span className="mt-1 block text-xs text-muted-foreground">For new accounts, use 12+ characters with uppercase and lowercase letters and at least one number. Existing passwords still work for login.</span>}
               </label>
               <button disabled={busy} className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">
                 {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}
