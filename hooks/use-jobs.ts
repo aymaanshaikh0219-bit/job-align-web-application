@@ -12,15 +12,49 @@ const fetcher = (url: string) =>
     return r.json() as Promise<JobsResponse>
   })
 
-export type MatchedJob = Job & { match: JobMatch }
+export type MatchedJob = Job & { match: JobMatch; careerFit: number }
+
+const STREAM_TERMS: Record<string, string[]> = {
+  'bms': ['management', 'human resources', 'hr', 'marketing', 'sales', 'operations', 'business development', 'administration', 'event'],
+  'management': ['management', 'human resources', 'hr', 'marketing', 'sales', 'operations', 'business development', 'administration', 'event'],
+  'bba': ['business', 'management', 'marketing', 'hr', 'sales', 'operations', 'business development'],
+  'business': ['business', 'management', 'marketing', 'hr', 'sales', 'operations', 'business development'],
+  'bcom': ['accounting', 'accounts', 'finance', 'audit', 'tax', 'banking', 'bookkeeping', 'financial analyst'],
+  'commerce': ['accounting', 'accounts', 'finance', 'audit', 'tax', 'banking', 'bookkeeping', 'financial analyst'],
+  'ba': ['content', 'communications', 'teaching', 'research', 'human resources', 'hr', 'social work', 'legal'],
+  'arts': ['content', 'communications', 'teaching', 'research', 'human resources', 'hr', 'social work', 'legal'],
+  'bsc': ['science', 'laboratory', 'lab', 'research', 'quality', 'data', 'healthcare'],
+  'science': ['science', 'laboratory', 'lab', 'research', 'quality', 'data', 'healthcare'],
+  'healthcare': ['healthcare', 'medical', 'clinical', 'hospital', 'patient', 'pharmacy'],
+  'medicine': ['healthcare', 'medical', 'clinical', 'hospital', 'patient', 'pharmacy'],
+  'law': ['legal', 'lawyer', 'compliance', 'paralegal', 'policy', 'research'],
+  'engineering': ['engineer', 'engineering', 'cad', 'mechanical', 'electrical', 'civil', 'design'],
+  'agriculture': ['agriculture', 'agronomy', 'crop', 'soil', 'farm', 'food science'],
+  'hospitality': ['hospitality', 'hotel', 'tourism', 'event', 'guest relations', 'front office'],
+  'trades': ['technician', 'maintenance', 'electrician', 'plumbing', 'welding', 'carpentry'],
+}
+
+function careerFitFor(job: Job, educationStream: string, interests: string[]) {
+  const text = [job.title, job.company, job.description, job.location, ...job.skills].join(' ').toLowerCase()
+  const stream = educationStream.toLowerCase()
+  const key = Object.keys(STREAM_TERMS).find((candidate) => stream.includes(candidate))
+  const streamTerms = key ? STREAM_TERMS[key] : []
+  const streamHits = streamTerms.filter((term) => text.includes(term)).length
+  const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
+  const interestHits = interestTerms.filter((term) => text.includes(term)).length
+  if (!streamTerms.length && !interestTerms.length) return 0
+  const streamScore = streamTerms.length ? Math.round((streamHits / Math.max(streamTerms.length, 1)) * 60) : 0
+  const interestScore = interestTerms.length ? Math.round((interestHits / interestTerms.length) * 40) : 0
+  return Math.min(100, streamScore + interestScore)
+}
 
 export function useJobs() {
   const { data, error, isLoading } = useSWR('/api/jobs', fetcher, { revalidateOnFocus: false })
   const { profile } = useAppState()
 
   const jobs = useMemo<MatchedJob[]>(
-    () => (data?.jobs ?? []).map((job) => ({ ...job, match: matchJob(job, profile.skills) })),
-    [data, profile.skills],
+    () => (data?.jobs ?? []).map((job) => ({ ...job, match: matchJob(job, profile.skills), careerFit: careerFitFor(job, profile.educationStream, profile.careerInterests) })),
+    [data, profile.skills, profile.educationStream, profile.careerInterests],
   )
 
   return {
