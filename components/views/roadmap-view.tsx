@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Briefcase, CheckCircle2, FileText, GraduationCap, Target } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Card, PageHeader } from '@/components/ui-kit'
 import { actions, useAppState } from '@/lib/app-store'
 
@@ -41,7 +41,8 @@ const goals = Object.keys(roadmaps)
 export function RoadmapView() {
   const { profile } = useAppState()
   const initial = profile.preferredRoles.split(',')[0]?.trim()
-  const [goal, setGoal] = useState(goals.includes(initial) ? initial : 'HR professional')
+  const degreeDefault = /bsc\\s*it|bca|computer/i.test(profile.educationStream) ? 'Software developer' : /bcom|commerce/i.test(profile.educationStream) ? 'Accountant' : /bms|bba|management/i.test(profile.educationStream) ? 'HR professional' : 'HR professional'
+  const [goal, setGoal] = useState(goals.includes(initial) ? initial : degreeDefault)
   const roadmap = roadmaps[goal]
   return <div className="flex flex-col gap-5">
     <PageHeader title="Your career roadmap" description="A practical sequence of learning, preparation and job exploration. Your path can change as you learn." />
