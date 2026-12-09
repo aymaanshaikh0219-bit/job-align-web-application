@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Bookmark, Briefcase, FileText, Target, Upload } from 'lucide-react'
+import { ArrowRight, Bookmark, Briefcase, FileText, Target, Upload, Route } from 'lucide-react'
 import Link from 'next/link'
 import { useMemo } from 'react'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
@@ -78,6 +78,11 @@ export function DashboardView() {
         </div>
       </section>
 
+      <Link href="/roadmap" className="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50">
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Route className="size-5" /></span>
+        <span className="min-w-0 flex-1"><strong className="block text-sm">Build your career roadmap</strong><span className="mt-0.5 block text-xs text-muted-foreground">Turn your career goal into practical next steps.</span></span>
+        <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+      </Link>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={<Target />} label="Avg. top-3 match" value={`${avgTop}%`} />
         <Stat icon={<Briefcase />} label="Strong matches" value={`${strongCount}`} hint="70%+" />
