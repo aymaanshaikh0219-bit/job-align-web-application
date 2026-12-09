@@ -34,6 +34,11 @@ export function SaveButton({ job, withLabel = false }: { job: MatchedJob; withLa
 }
 
 export function JobCard({ job }: { job: MatchedJob }) {
+  const { profile } = useAppState()
+  const roleText = `${job.title} ${job.description} ${job.skills.join(' ')}`.toLowerCase()
+  const matchedInterests = profile.careerInterests.filter((interest) => interest.trim() && roleText.includes(interest.toLowerCase()))
+  const matchedCount = job.match.matched.length
+  const totalSkills = job.skills.length
   return (
     <article className="group relative flex flex-col gap-3 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md sm:p-5">
       <div className="flex items-start gap-3">
