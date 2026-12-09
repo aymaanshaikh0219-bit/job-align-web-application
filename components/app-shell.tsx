@@ -25,10 +25,10 @@ const nav = [
   { href: '/', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, mobile: true },
   { href: '/jobs', label: 'Find jobs', short: 'Jobs', icon: Briefcase, mobile: true },
   { href: '/resume', label: 'My resume', short: 'Resume', icon: FileText, mobile: true },
-  { href: '/skills', label: 'Skill gaps', short: 'Skills', icon: Target, mobile: true },
+  { href: '/skills', label: 'Skill gaps', short: 'Skills', icon: Target, mobile: true },\n  { href: '/roadmap', label: 'Career roadmap', short: 'Roadmap', icon: Target, mobile: false },
   { href: '/learning', label: 'Learning hub', short: 'Learn', icon: GraduationCap, mobile: true },
-  { href: '/feedback', label: 'Feedback', short: 'Rate', icon: MessageSquare, mobile: true },
-  { href: '/saved', label: 'Saved jobs', short: 'Saved', icon: Bookmark, mobile: true },
+  { href: '/feedback', label: 'Feedback', short: 'Rate', icon: MessageSquare, mobile: false },
+  { href: '/saved', label: 'Saved jobs', short: 'Saved', icon: Bookmark, mobile: false },
   { href: '/profile', label: 'Profile', short: 'Profile', icon: UserRound, mobile: false },
   { href: '/settings', label: 'Settings & status', short: 'Settings', icon: Settings, mobile: false },
   { href: '/auth', label: 'Sign in / account', short: 'Account', icon: LogIn, mobile: false },
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         >
           {nav
             .filter((n) => n.mobile)
@@ -159,7 +159,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium',
+                    'relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] leading-tight font-medium',
                     active ? 'text-primary' : 'text-muted-foreground',
                   )}
                 >
