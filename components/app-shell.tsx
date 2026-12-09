@@ -26,7 +26,7 @@ const nav = [
   { href: '/jobs', label: 'Find jobs', short: 'Jobs', icon: Briefcase, mobile: true },
   { href: '/resume', label: 'My resume', short: 'Resume', icon: FileText, mobile: true },
   { href: '/skills', label: 'Skill gaps', short: 'Skills', icon: Target, mobile: true },
-  { href: '/roadmap', label: 'Career roadmap', short: 'Roadmap', icon: Target, mobile: false },\n  { href: '/roadmap', label: 'Career roadmap', short: 'Roadmap', icon: Target, mobile: false },
+  { href: '/roadmap', label: 'Career roadmap', short: 'Roadmap', icon: Target, mobile: false },
   { href: '/learning', label: 'Learning hub', short: 'Learn', icon: GraduationCap, mobile: true },
   { href: '/feedback', label: 'Feedback', short: 'Rate', icon: MessageSquare, mobile: false },
   { href: '/saved', label: 'Saved jobs', short: 'Saved', icon: Bookmark, mobile: false },
