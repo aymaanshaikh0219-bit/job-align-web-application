@@ -50,7 +50,7 @@ function careerFitFor(job: Job, educationStream: string, interests: string[]) {
   const streamHits = streamTerms.filter(matchesTerm).length
   const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
   const interestHits = interestTerms.filter(matchesTerm).length
-  if (!streamTerms.length && !interestTerms.length) return 0
+  if ((streamTerms.length > 0 && streamHits === 0) || (!streamTerms.length && !interestTerms.length)) return 0
   const streamScore = streamTerms.length && streamHits ? Math.min(60, streamHits * 20) : 0
   const interestScore = interestTerms.length ? Math.min(40, interestHits * 20) : 0
   return Math.min(100, streamScore + interestScore)
