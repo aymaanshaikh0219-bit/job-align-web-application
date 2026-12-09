@@ -77,7 +77,7 @@ export function JobCard({ job }: { job: MatchedJob }) {
         {job.skills.length === 0 && <span className="text-xs text-muted-foreground">No recognised skills in listing</span>}
       </div>
 
-      <details className="rounded-lg border bg-muted/30 p-3">
+      <details className="relative z-10 rounded-lg border bg-muted/30 p-3">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
           <Sparkles className="size-4 text-primary" /> Why this job matches you
           <span className="ml-auto text-xs font-normal text-muted-foreground">View reasons</span>
