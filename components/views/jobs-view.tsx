@@ -61,7 +61,7 @@ export function JobsView() {
 
       {notice && <Notice className="mb-4">{notice}</Notice>}
 
-      <div className="mb-4 flex flex-col gap-3 rounded-xl border bg-card p-3 sm:p-4">
+      <div className="mb-4 flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-3 sm:p-4">
         <label className="relative block">
           <span className="sr-only">Search jobs</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -116,7 +116,7 @@ export function JobsView() {
           href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query.trim() || 'internship')}&location=${encodeURIComponent(locationQuery.trim() || 'India')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center gap-2 self-start rounded-lg border px-3 text-sm font-medium hover:bg-muted"
+          className="inline-flex min-w-0 h-10 items-center justify-center gap-2 rounded-lg border px-3 text-center text-sm font-medium hover:bg-muted"
         >
           Search on LinkedIn <ExternalLink className="size-4" />
         </a>
@@ -175,7 +175,7 @@ export function JobsView() {
       {error ? (
         <EmptyState icon={<SearchX />} title="Couldn't load jobs" description="Please refresh the page and try again." />
       ) : isLoading ? (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid min-w-0 gap-3 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <JobCardSkeleton key={i} />
           ))}
