@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Star } from 'lucide-react'
 import { Card } from '@/components/ui-kit'
 import { getSupabaseBrowserClient } from '@/lib/supabase/client'
 
@@ -50,9 +51,9 @@ export function FeedbackRating() {
           <legend className="mb-2 text-sm font-medium">How satisfied are you?</legend>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Satisfaction rating">
             {[1, 2, 3, 4, 5].map((value) => (
-              <button key={value} type="button" aria-pressed={rating === value} onClick={() => setRating(value)}
-                className={`grid size-10 place-items-center rounded-lg border text-sm font-semibold ${rating === value ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
-                {value}
+              <button key={value} type="button" aria-label={`${value} out of 5 stars`} aria-pressed={rating === value} onClick={() => setRating(value)}
+                className={`grid size-10 place-items-center rounded-lg border ${rating >= value ? 'border-primary/40 bg-primary/10 text-primary' : 'hover:bg-muted text-muted-foreground'}`}>
+                <Star className="size-5" fill={rating >= value ? 'currentColor' : 'none'} />
               </button>
             ))}
           </div>
