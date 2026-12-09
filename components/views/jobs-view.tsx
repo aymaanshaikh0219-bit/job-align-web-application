@@ -5,6 +5,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
 import { EmptyState, Notice, PageHeader } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
+import { useAppState } from '@/lib/app-store'
 import { cn } from '@/lib/utils'
 
 const modes = ['All', 'Remote', 'Hybrid', 'On-site'] as const
@@ -12,6 +13,7 @@ const sorts = { career: 'Career fit', match: 'Skill match', newest: 'Newest', ti
 
 export function JobsView() {
   const { jobs, isLoading, error, notice } = useJobs()
+  const { profile } = useAppState()
   const [query, setQuery] = useState('')
   const [locationQuery, setLocationQuery] = useState('India')
   const [mode, setMode] = useState<(typeof modes)[number]>('All')
@@ -28,6 +30,7 @@ export function JobsView() {
     const loc = locationQuery.trim().toLowerCase()
     return jobs
       .filter((j) => mode === 'All' || j.mode === mode)
+      .filter((j) => !profile.educationStream || j.careerFit > 0)
       .filter((j) => {
         if (!loc) return true
         if (j.location.toLowerCase().includes(loc)) return true
@@ -77,6 +80,7 @@ export function JobsView() {
             className="h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           />
         </label>
+        <div className="flex flex-wrap gap-2">
         <a
           href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query.trim() || 'internship')}&location=${encodeURIComponent(locationQuery.trim() || 'India')}`}
           target="_blank"
@@ -85,6 +89,9 @@ export function JobsView() {
         >
           Search on LinkedIn <ExternalLink className="size-4" />
         </a>
+        <a href={`https://www.naukri.com/${encodeURIComponent(query.trim() || 'internship').replace(/%20/g,'-')}-jobs-in-${encodeURIComponent(locationQuery.trim() || 'india').replace(/%20/g,'-')}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 self-start rounded-lg border px-3 text-sm font-medium hover:bg-muted">Search on Naukri <ExternalLink className="size-4" /></a>
+        <a href={`https://in.indeed.com/jobs?q=${encodeURIComponent(query.trim() || 'internship')}&l=${encodeURIComponent(locationQuery.trim() || 'India')}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 self-start rounded-lg border px-3 text-sm font-medium hover:bg-muted">Search on Indeed <ExternalLink className="size-4" /></a>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Work mode" className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1">
@@ -129,6 +136,7 @@ export function JobsView() {
         </div>
       </div>
 
+      {profile.educationStream && <p className="mb-3 text-xs text-muted-foreground">Showing roles matched to your selected qualification: <strong>{profile.educationStream}</strong>. Change it in Profile.</p>}
       <p className="mb-3 text-sm text-muted-foreground" aria-live="polite">
         {isLoading ? 'Loading jobs…' : `${filtered.length} of ${jobs.length} jobs`}
       </p>
