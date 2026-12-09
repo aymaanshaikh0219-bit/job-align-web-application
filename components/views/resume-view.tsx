@@ -272,6 +272,7 @@ export function ResumeView() {
             ))}
           </div>
 
+          <ResumeAccuracy parsed={draft} />
           <div>
             <h3 className="text-sm font-medium">Detected skills ({draft.skills.length})</h3>
             <div className="mt-2">
@@ -295,6 +296,8 @@ export function ResumeView() {
       )}
 
       {resume && !draft && (
+        <>
+        <ResumeAccuracy parsed={parseResume(resume.text)} />
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -324,7 +327,35 @@ export function ResumeView() {
             </pre>
           </details>
         </Card>
+        </>
       )}
     </div>
+  )
+}
+
+function ResumeAccuracy({ parsed }: { parsed: ParsedResume }) {
+  const checks = [
+    { label: 'Name detected', ok: Boolean(parsed.name?.trim()) },
+    { label: 'Email detected', ok: Boolean(parsed.email?.trim()) },
+    { label: 'Phone detected', ok: Boolean(parsed.phone?.trim()) },
+    { label: 'Education detected', ok: Boolean(parsed.education?.trim()) },
+    { label: 'Experience details detected', ok: Boolean(parsed.experience?.trim()) },
+    { label: 'At least 3 skills detected', ok: parsed.skills.length >= 3 },
+  ]
+  const score = Math.round((checks.filter((item) => item.ok).length / checks.length) * 100)
+  const missing = checks.filter((item) => !item.ok)
+  return (
+    <Card>
+      <div className="flex items-center justify-between gap-3">
+        <div><h2 className="font-semibold">Resume analysis</h2><p className="mt-1 text-sm text-muted-foreground">A check of how completely JobAlign could identify key resume sections.</p></div>
+        <div className="text-right"><p className="text-2xl font-semibold tabular-nums">{score}%</p><p className="text-xs text-muted-foreground">Detection score</p></div>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: score + '%' }} /></div>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+        {checks.map((item) => <li key={item.label} className="flex items-center gap-2 text-sm"><span className={item.ok ? 'text-success' : 'text-muted-foreground'}>{item.ok ? '✓' : '○'}</span>{item.label}</li>)}
+      </ul>
+      <p className="mt-3 text-sm text-muted-foreground">{missing.length ? 'Suggestions: ' + missing.map((item) => item.label.replace(' detected', '').replace('At least 3 skills', 'more relevant skills')).join(', ') + '.' : 'All key details were detected. Review the extracted information for correctness.'}</p>
+      <p className="mt-2 text-xs text-muted-foreground">This is a parsing/completeness indicator, not a guarantee of resume quality or ATS accuracy. Always review the details yourself.</p>
+    </Card>
   )
 }
