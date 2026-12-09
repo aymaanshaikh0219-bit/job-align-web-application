@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, BookOpen, Check, ExternalLink, MapPin, SearchX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ExternalLink, MapPin, SearchX, X, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { SaveButton } from '@/components/job-card'
 import { buttonVariants } from '@/components/ui/button'
@@ -61,18 +61,22 @@ export function JobDetailView({ id }: { id: string }) {
           <Meta label="Type" value={`${job.type}${job.mode !== 'Not specified' ? ` · ${job.mode}` : ''}`} />
           <Meta label="Salary" value={job.salary} />
           <Meta label="Experience" value={job.experience} />
+          <Meta label="Source" value={job.source} />
+          {job.postedAt && <Meta label="Posted" value={new Date(job.postedAt).toLocaleDateString()} />}
         </dl>
 
 
+        <Notice tone="info" className="text-xs">JobAlign links to the original provider. Confirm that the vacancy is still open and review eligibility, salary and application details on the source website before applying.</Notice>
         <div className="flex flex-wrap gap-2">
           <a href={job.url} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), 'h-10 px-4')}>
             Open original listing <ExternalLink />
           </a>
           <SaveButton job={job} withLabel />
+          <Link href="/feedback" className="inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium hover:bg-muted">Report a listing issue</Link>
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-5">
         <Card className="lg:col-span-2">
           <h2 className="font-semibold">Your match</h2>
           <div className="mt-4 flex items-center gap-4">
