@@ -335,8 +335,8 @@ export function ResumeView() {
 
 function ResumeAccuracy({ parsed, text, profile }: { parsed: ParsedResume; text: string; profile: { preferredRoles: string; educationStream: string; careerInterests: string[] } }) {
   const normalized = text.toLowerCase()
-  const hasDate = /\b(19|20)\\d{2}\b/.test(text)
-  const hasBullets = /(^|\n)\\s*([-•*]|\\d+[.)])\\s+/m.test(text)
+  const hasDate = /\b(19|20)\d{2}\b/.test(text)
+  const hasBullets = /(^|\n)\s*([-•*]|\d+[.)])\s+/m.test(text)
   const roleTerms = [profile.preferredRoles, ...profile.careerInterests].flatMap((value) => value.split(/[,;|]/)).map((value) => value.trim().toLowerCase()).filter((value) => value.length > 2)
   const roleRelevant = roleTerms.length ? roleTerms.some((term) => normalized.includes(term)) : profile.educationStream ? normalized.includes(profile.educationStream.toLowerCase()) : false
   const checks = [
