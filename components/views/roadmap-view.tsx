@@ -41,7 +41,7 @@ const goals = Object.keys(roadmaps)
 export function RoadmapView() {
   const { profile } = useAppState()
   const initial = profile.preferredRoles.split(',')[0]?.trim()
-  const degreeDefault = /bsc\\s*it|bca|computer/i.test(profile.educationStream) ? 'Software developer' : /bcom|commerce/i.test(profile.educationStream) ? 'Accountant' : /bms|bba|management/i.test(profile.educationStream) ? 'HR professional' : 'HR professional'
+  const degreeDefault = /bsc\s*it|bca|computer/i.test(profile.educationStream) ? 'Software developer' : /bcom|commerce/i.test(profile.educationStream) ? 'Accountant' : /bms|bba|management/i.test(profile.educationStream) ? 'HR professional' : 'HR professional'
   const [goal, setGoal] = useState(goals.includes(initial) ? initial : degreeDefault)
   const roadmap = roadmaps[goal]
   return <div className="flex flex-col gap-5">
