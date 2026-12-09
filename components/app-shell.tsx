@@ -4,6 +4,8 @@ import {
   Bookmark,
   Briefcase,
   FileText,
+  GraduationCap,
+  MessageSquare,
   LayoutDashboard,
   LogIn,
   Settings,
@@ -24,6 +26,8 @@ const nav = [
   { href: '/jobs', label: 'Find jobs', short: 'Jobs', icon: Briefcase, mobile: true },
   { href: '/resume', label: 'My resume', short: 'Resume', icon: FileText, mobile: true },
   { href: '/skills', label: 'Skill gaps', short: 'Skills', icon: Target, mobile: true },
+  { href: '/learning', label: 'Learning hub', short: 'Learn', icon: GraduationCap, mobile: true },
+  { href: '/feedback', label: 'Feedback', short: 'Feedback', icon: MessageSquare, mobile: false },
   { href: '/saved', label: 'Saved jobs', short: 'Saved', icon: Bookmark, mobile: true },
   { href: '/profile', label: 'Profile', short: 'Profile', icon: UserRound, mobile: false },
   { href: '/settings', label: 'Settings & status', short: 'Settings', icon: Settings, mobile: false },
@@ -143,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
         >
           {nav
             .filter((n) => n.mobile)
