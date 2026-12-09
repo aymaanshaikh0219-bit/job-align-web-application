@@ -1,11 +1,11 @@
 'use client'
 
 import { Search, SearchX, ExternalLink } from 'lucide-react'
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
 import { EmptyState, Notice, PageHeader } from '@/components/ui-kit'
 import { useJobs } from '@/hooks/use-jobs'
-import { useAppState } from '@/lib/app-store'
+import { actions, useAppState } from '@/lib/app-store'
 import { cn } from '@/lib/utils'
 
 const modes = ['All', 'Remote', 'Hybrid', 'On-site'] as const
@@ -15,7 +15,10 @@ export function JobsView() {
   const { jobs, isLoading, error, notice } = useJobs()
   const { profile } = useAppState()
   const [query, setQuery] = useState('')
-  const [locationQuery, setLocationQuery] = useState('India')
+  const [locationQuery, setLocationQuery] = useState(profile.location || 'India')
+  useEffect(() => {
+    setLocationQuery(profile.location || 'India')
+  }, [profile.location])
   const [mode, setMode] = useState<(typeof modes)[number]>('All')
   const [type, setType] = useState('All')
   const [minMatch, setMinMatch] = useState(0)
@@ -71,14 +74,42 @@ export function JobsView() {
           />
         </label>
         <label className="relative block">
-          <span className="sr-only">Location</span>
-          <input
-            type="search"
-            value={locationQuery}
-            onChange={(e) => setLocationQuery(e.target.value)}
-            placeholder="Location (default: India)"
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">Preferred job location</span>
+          <select
+            value={['Mumbai', 'Pune', 'Bengaluru', 'Delhi', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Navi Mumbai', 'Thane', 'India', 'Remote'].includes(locationQuery) ? locationQuery : 'Other'}
+            onChange={(e) => {
+              const next = e.target.value === 'Other' ? '' : e.target.value
+              setLocationQuery(next)
+              actions.updateProfile({ location: next })
+            }}
             className="h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-          />
+          >
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Navi Mumbai">Navi Mumbai</option>
+            <option value="Thane">Thane</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Delhi">Delhi NCR</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Kolkata">Kolkata</option>
+            <option value="Ahmedabad">Ahmedabad</option>
+            <option value="India">Anywhere in India</option>
+            <option value="Remote">Remote</option>
+            <option value="Other">Other / type a city</option>
+          </select>
+          {locationQuery === '' || !['Mumbai', 'Pune', 'Bengaluru', 'Delhi', 'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Navi Mumbai', 'Thane', 'India', 'Remote'].includes(locationQuery) ? (
+            <input
+              type="search"
+              value={locationQuery}
+              onChange={(e) => {
+                setLocationQuery(e.target.value)
+                actions.updateProfile({ location: e.target.value })
+              }}
+              placeholder="Enter city or region"
+              className="mt-2 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            />
+          ) : null}
         </label>
         <div className="flex flex-wrap gap-2">
         <a
