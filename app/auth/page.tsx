@@ -13,6 +13,9 @@ export default function AuthPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [signedInEmail, setSignedInEmail] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPasswordChange, setShowPasswordChange] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -67,6 +70,39 @@ export default function AuthPage() {
     }
   }
 
+  async function sendPasswordReset() {
+    if (!supabase || !email.trim()) {
+      setMessage('Enter your email address first, then choose Forgot password.')
+      return
+    }
+    setBusy(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/auth' })
+    setBusy(false)
+    setMessage(error?.message ?? 'Password reset link sent. Check your email.')
+  }
+
+  async function changePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase) return
+    if (newPassword.length < 8) {
+      setMessage('Choose a password with at least 8 characters.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setMessage('The new passwords do not match.')
+      return
+    }
+    setBusy(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setBusy(false)
+    setMessage(error?.message ?? 'Your password has been updated.')
+    if (!error) {
+      setNewPassword('')
+      setConfirmPassword('')
+      setShowPasswordChange(false)
+    }
+  }
+
   async function signOut() {
     if (!supabase) return
     const { error } = await supabase.auth.signOut()
@@ -91,6 +127,20 @@ export default function AuthPage() {
         ) : signedInEmail ? (
           <div className="mt-6 space-y-4">
             <p className="rounded-lg bg-success/10 p-3 text-sm">Signed in as <strong>{signedInEmail}</strong>.</p>
+            {!showPasswordChange ? (
+              <button type="button" onClick={() => { setShowPasswordChange(true); setMessage('') }} className="h-11 w-full rounded-lg border font-medium hover:bg-muted">Change password</button>
+            ) : (
+              <form onSubmit={changePassword} className="space-y-3 rounded-lg border p-3">
+                <label className="block text-sm font-medium">New password
+                  <input required minLength={8} type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-1 h-10 w-full rounded-lg border bg-background px-3" />
+                </label>
+                <label className="block text-sm font-medium">Confirm new password
+                  <input required minLength={8} type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1 h-10 w-full rounded-lg border bg-background px-3" />
+                </label>
+                <button disabled={busy} className="h-10 w-full rounded-lg bg-primary font-semibold text-primary-foreground">{busy ? 'Updating…' : 'Update password'}</button>
+                <button type="button" onClick={() => setShowPasswordChange(false)} className="h-9 w-full rounded-lg border text-sm">Cancel</button>
+              </form>
+            )}
             <button onClick={signOut} className="h-11 w-full rounded-lg border font-medium hover:bg-muted">Sign out</button>
           </div>
         ) : (
@@ -107,6 +157,7 @@ export default function AuthPage() {
                 <input required minLength={8} type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-3" />
                 {mode === 'signup' && <span className="mt-1 block text-xs text-muted-foreground">Use at least 8 characters.</span>}
               </label>
+              {mode === 'signin' && <button type="button" disabled={busy} onClick={sendPasswordReset} className="text-sm font-medium text-primary hover:underline">Forgot password?</button>}
               <button disabled={busy} className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}</button>
             </form>
           </>
