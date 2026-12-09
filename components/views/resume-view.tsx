@@ -272,7 +272,7 @@ export function ResumeView() {
             ))}
           </div>
 
-          <ResumeAccuracy parsed={draft} />
+          <ResumeAccuracy parsed={draft} text={draft.text} profile={profile} />
           <div>
             <h3 className="text-sm font-medium">Detected skills ({draft.skills.length})</h3>
             <div className="mt-2">
@@ -297,7 +297,7 @@ export function ResumeView() {
 
       {resume && !draft && (
         <>
-        <ResumeAccuracy parsed={parseResume(resume.text)} />
+        <ResumeAccuracy parsed={parseResume(resume.text)} text={resume.text} profile={profile} />
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -333,29 +333,37 @@ export function ResumeView() {
   )
 }
 
-function ResumeAccuracy({ parsed }: { parsed: ParsedResume }) {
+function ResumeAccuracy({ parsed, text, profile }: { parsed: ParsedResume; text: string; profile: { preferredRoles: string; educationStream: string; careerInterests: string[] } }) {
+  const normalized = text.toLowerCase()
+  const hasDate = /\\b(19|20)\\d{2}\\b/.test(text)
+  const hasBullets = /(^|\\n)\\s*([-•*]|\\d+[.)])\\s+/m.test(text)
+  const roleTerms = [profile.preferredRoles, ...profile.careerInterests].flatMap((value) => value.split(/[,;|]/)).map((value) => value.trim().toLowerCase()).filter((value) => value.length > 2)
+  const roleRelevant = roleTerms.length ? roleTerms.some((term) => normalized.includes(term)) : profile.educationStream ? normalized.includes(profile.educationStream.toLowerCase()) : false
   const checks = [
-    { label: 'Name detected', ok: Boolean(parsed.name?.trim()) },
-    { label: 'Email detected', ok: Boolean(parsed.email?.trim()) },
-    { label: 'Phone detected', ok: Boolean(parsed.phone?.trim()) },
-    { label: 'Education detected', ok: Boolean(parsed.education?.trim()) },
-    { label: 'Experience details detected', ok: Boolean(parsed.experience?.trim()) },
-    { label: 'At least 3 skills detected', ok: parsed.skills.length >= 3 },
+    { label: 'Email detected', ok: Boolean(parsed.email?.trim()), tip: 'Add a professional email address.' },
+    { label: 'Phone detected', ok: Boolean(parsed.phone?.trim()), tip: 'Add a contact number if appropriate for the roles you apply to.' },
+    { label: 'Education detected', ok: Boolean(parsed.education?.trim()), tip: 'Include your qualification, institution and study dates.' },
+    { label: 'Experience or project details detected', ok: Boolean(parsed.experience?.trim()) || /project|internship|volunteer|work experience/i.test(text), tip: 'Add internships, projects, volunteering or relevant coursework.' },
+    { label: 'At least 3 recognised skills detected', ok: parsed.skills.length >= 3, tip: 'Include specific tools and skills you can genuinely demonstrate.' },
+    { label: 'Dates or years detected', ok: hasDate, tip: 'Add dates to education, projects and experience where relevant.' },
+    { label: 'Bullet points detected', ok: hasBullets, tip: 'Use concise bullet points to make achievements easier to scan.' },
+    { label: 'Career keywords detected', ok: roleRelevant, tip: 'Tailor a few truthful skills or project details to your chosen career goal.' },
   ]
   const score = Math.round((checks.filter((item) => item.ok).length / checks.length) * 100)
   const missing = checks.filter((item) => !item.ok)
+  const strengths = checks.filter((item) => item.ok)
   return (
     <Card>
-      <div className="flex items-center justify-between gap-3">
-        <div><h2 className="font-semibold">Resume analysis</h2><p className="mt-1 text-sm text-muted-foreground">A check of how completely JobAlign could identify key resume sections.</p></div>
-        <div className="text-right"><p className="text-2xl font-semibold tabular-nums">{score}%</p><p className="text-xs text-muted-foreground">Detection score</p></div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0"><h2 className="font-semibold">Resume intelligence</h2><p className="mt-1 text-sm text-muted-foreground">A transparent review of information and structure detected in your resume.</p></div>
+        <div className="flex items-center gap-3 sm:text-right"><p className="text-2xl font-semibold tabular-nums">{score}%</p><p className="text-xs text-muted-foreground">Completeness<br />indicator</p></div>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: score + '%' }} /></div>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {checks.map((item) => <li key={item.label} className="flex items-center gap-2 text-sm"><span className={item.ok ? 'text-success' : 'text-muted-foreground'}>{item.ok ? '✓' : '○'}</span>{item.label}</li>)}
-      </ul>
-      <p className="mt-3 text-sm text-muted-foreground">{missing.length ? 'Suggestions: ' + missing.map((item) => item.label.replace(' detected', '').replace('At least 3 skills', 'more relevant skills')).join(', ') + '.' : 'All key details were detected. Review the extracted information for correctness.'}</p>
-      <p className="mt-2 text-xs text-muted-foreground">This is a parsing/completeness indicator, not a guarantee of resume quality or ATS accuracy. Always review the details yourself.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <section><h3 className="text-sm font-semibold text-success">What looks good</h3><ul className="mt-2 grid gap-2 text-sm">{strengths.map((item) => <li key={item.label} className="flex items-start gap-2"><span className="text-success">✓</span><span>{item.label}</span></li>)}{!strengths.length && <li className="text-xs text-muted-foreground">No checks passed yet. Review the suggestions.</li>}</ul></section>
+        <section><h3 className="text-sm font-semibold">What to improve</h3><ul className="mt-2 grid gap-2 text-sm">{missing.map((item) => <li key={item.label} className="flex items-start gap-2"><span className="text-muted-foreground">→</span><span><strong>{item.label}:</strong> <span className="text-muted-foreground">{item.tip}</span></span></li>)}{!missing.length && <li className="text-xs text-muted-foreground">All listed checks passed. Review the content for accuracy.</li>}</ul></section>
+      </div>
+      <p className="mt-4 text-xs text-muted-foreground">This is a rule-based completeness and formatting signal, not a professional resume review or an ATS score. It cannot verify factual accuracy, visual layout in every file type, or job eligibility. Check all details yourself before applying.</p>
     </Card>
   )
 }
