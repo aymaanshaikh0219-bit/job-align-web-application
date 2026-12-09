@@ -98,7 +98,7 @@ export function ProfileView() {
               className="mt-1 h-10 w-full rounded-lg border bg-background px-3"
             >
               <option value="">Choose your stream</option>
-              {['BMS / Management','BBA / Business','BCom / Commerce','BA / Arts & Humanities','BSc / Science','Healthcare / Medicine','Law','Engineering','Diploma / ITI / Trades','Agriculture','Hospitality / Tourism','Other'].map((stream) => <option key={stream} value={stream}>{stream}</option>)}
+              {['BMS','BBA','BCom','BA','BSc','BSc IT','BSc Computer Science','BCA','BTech Computer Science','BSc Mathematics','BSc Biology','BSc Chemistry','BSc Physics','BSc Nursing','LLB','BE / BTech','Diploma / ITI','Management','Business','Commerce','Arts & Humanities','Science','Healthcare / Medicine','Law','Engineering','Agriculture','Hospitality / Tourism','Other'].map((stream) => <option key={stream} value={stream}>{stream}</option>)}
             </select>
           </label>
           <label className="text-sm sm:col-span-2">
