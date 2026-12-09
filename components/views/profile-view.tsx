@@ -13,7 +13,7 @@ const fields: { key: Exclude<keyof Profile, 'skills'>; label: string; type?: str
   { key: 'name', label: 'Full name', placeholder: 'Your name' },
   { key: 'email', label: 'Email', type: 'email', placeholder: 'you@example.com' },
   { key: 'phone', label: 'Phone', type: 'tel', placeholder: 'Optional' },
-  { key: 'location', label: 'Location', placeholder: 'City, Country' },
+  { key: 'location', label: 'Preferred job location', placeholder: 'e.g. Mumbai, Pune, Bengaluru' },
   { key: 'headline', label: 'Headline', placeholder: 'e.g. Aspiring data analyst', wide: true },
   { key: 'education', label: 'Education', placeholder: 'Degree — Institution' },
   { key: 'experience', label: 'Experience level', placeholder: 'e.g. Fresher, 1+ years' },
