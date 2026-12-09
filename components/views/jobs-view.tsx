@@ -47,7 +47,7 @@ export function JobsView() {
         if (sort === 'newest') return new Date(b.postedAt ?? 0).getTime() - new Date(a.postedAt ?? 0).getTime()
         return a.title.localeCompare(b.title)
       })
-  }, [jobs, deferredQuery, locationQuery, mode, type, minMatch, studentFriendly, sort])
+  }, [jobs, deferredQuery, locationQuery, mode, type, minMatch, studentFriendly, sort, profile.educationStream])
 
   return (
     <div>
