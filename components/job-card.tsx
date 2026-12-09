@@ -1,11 +1,12 @@
 'use client'
 
-import { Bookmark, BookmarkCheck, MapPin } from 'lucide-react'
+import { Bookmark, BookmarkCheck, MapPin, Sparkles, ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import type { MatchedJob } from '@/hooks/use-jobs'
 import { actions, useAppState } from '@/lib/app-store'
 import { cn } from '@/lib/utils'
 import { MatchBadge, SkillChip } from './ui-kit'
+import { learningLink } from '@/lib/skills'
 
 export function SaveButton({ job, withLabel = false }: { job: MatchedJob; withLabel?: boolean }) {
   const { savedJobs } = useAppState()
@@ -71,8 +72,23 @@ export function JobCard({ job }: { job: MatchedJob }) {
         {job.skills.length === 0 && <span className="text-xs text-muted-foreground">No recognised skills in listing</span>}
       </div>
 
+      <details className="rounded-lg border bg-muted/30 p-3">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
+          <Sparkles className="size-4 text-primary" /> Why this job matches you
+          <span className="ml-auto text-xs font-normal text-muted-foreground">View reasons</span>
+        </summary>
+        <ul className="mt-3 grid gap-2 text-xs leading-relaxed text-muted-foreground">
+          {job.careerFit > 0 && profile.educationStream && <li>✓ This listing has keywords related to your qualification: <strong className="text-foreground">{profile.educationStream}</strong>.</li>}
+          {matchedInterests.length > 0 && <li>✓ Your interests in <strong className="text-foreground">{matchedInterests.join(', ')}</strong> appear in this role.</li>}
+          {totalSkills > 0 && <li>✓ You already have <strong className="text-foreground">{matchedCount} of {totalSkills}</strong> recognized skills listed for this job.</li>}
+          {totalSkills > matchedCount && <li>→ Skills to build: <strong className="text-foreground">{job.match.missing.slice(0, 4).join(', ')}</strong>.</li>}
+          {job.careerFit === 0 && !matchedInterests.length && <li>This role is shown from your current job filters. Add a qualification and career interests to get more personalised explanations.</li>}
+        </ul>
+        {job.match.missing.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{job.match.missing.slice(0, 3).map((skill) => <a key={skill} href={learningLink(skill)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1 text-xs font-medium hover:bg-muted">Learn {skill} <ExternalLink className="size-3" /></a>)}</div>}
+      </details>
+
       <div className="flex items-center justify-between gap-2 pt-1">
-        <span className="text-xs text-muted-foreground">Live listing · {job.source}</span>
+        <span className="min-w-0 text-xs text-muted-foreground">Source: {job.source}{job.postedAt ? ` · Posted ${new Date(job.postedAt).toLocaleDateString()}` : ''}</span>
         <div className="relative z-10">
           <SaveButton job={job} />
         </div>
