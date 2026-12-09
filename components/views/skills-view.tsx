@@ -24,7 +24,7 @@ export function SkillsView() {
     (!search.trim() || `${item.name} ${item.category} ${(item.aliases ?? []).join(' ')}`.toLowerCase().includes(search.toLowerCase()))
   ), [field, search])
 
-  const ranked = useMemo(() => [...jobs].sort((a, b) => b.careerFit - a.careerFit || b.match.score - a.match.score), [jobs])
+  const ranked = useMemo(() => [...jobs].filter((job) => !profile.educationStream || job.careerFit > 0).sort((a, b) => b.careerFit - a.careerFit || b.match.score - a.match.score), [jobs, profile.educationStream])
   const scoped = useMemo(() => {
     if (scope === 'all') return ranked
     if (scope === 'saved') return ranked.filter((j) => savedJobs.some((s) => s.id === j.id))
@@ -36,7 +36,7 @@ export function SkillsView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Skill gap analysis" description="See which skills would raise your match scores the most." />
+      <PageHeader title="Skill gap analysis" description={`See which skills would raise your match scores the most${profile.educationStream ? ` for ${profile.educationStream}` : ''}.`} />
 
       <div role="tablist" aria-label="Analyse against" className="inline-flex w-fit flex-wrap rounded-lg bg-muted p-1">
         {(Object.keys(scopes) as (keyof typeof scopes)[]).map((k) => (
