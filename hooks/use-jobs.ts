@@ -15,7 +15,14 @@ const fetcher = (url: string) =>
 export type MatchedJob = Job & { match: JobMatch; careerFit: number }
 
 const STREAM_TERMS: Record<string, string[]> = {
+  'bsc it': ['software', 'developer', 'programming', 'information technology', 'it support', 'web', 'database', 'network', 'cloud', 'cybersecurity', 'data'],
+  'bsc computer science': ['software', 'developer', 'programming', 'computer science', 'database', 'network', 'cloud', 'cybersecurity', 'data'],
+  'bca': ['software', 'developer', 'programming', 'web', 'database', 'network', 'it support', 'cloud'],
+  'btech computer': ['software', 'developer', 'programming', 'computer', 'network', 'cloud', 'cybersecurity'],
   'bms': ['management', 'human resources', 'hr', 'marketing', 'sales', 'operations', 'business development', 'administration', 'event'],
+  'bachelor of management studies': ['management', 'human resources', 'hr', 'marketing', 'sales', 'operations', 'business development', 'administration'],
+  'bcom': ['accounting', 'accounts', 'finance', 'audit', 'tax', 'banking', 'bookkeeping', 'financial analyst'],
+  'bba': ['business', 'management', 'marketing', 'hr', 'sales', 'operations', 'business development'],
   'management': ['management', 'human resources', 'hr', 'marketing', 'sales', 'operations', 'business development', 'administration', 'event'],
   'bba': ['business', 'management', 'marketing', 'hr', 'sales', 'operations', 'business development'],
   'business': ['business', 'management', 'marketing', 'hr', 'sales', 'operations', 'business development'],
@@ -46,8 +53,8 @@ function careerFitFor(job: Job, educationStream: string, interests: string[]) {
   const interestTerms = interests.map((value) => value.trim().toLowerCase()).filter(Boolean)
   const interestHits = interestTerms.filter(matchesTerm).length
   if (!streamTerms.length && !interestTerms.length) return 0
-  const streamScore = streamTerms.length ? Math.round((streamHits / streamTerms.length) * 60) : 0
-  const interestScore = interestTerms.length ? Math.round((interestHits / interestTerms.length) * 40) : 0
+  const streamScore = streamTerms.length && streamHits ? Math.min(60, streamHits * 20) : 0
+  const interestScore = interestTerms.length ? Math.min(40, interestHits * 20) : 0
   return Math.min(100, streamScore + interestScore)
 }
 
