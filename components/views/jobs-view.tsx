@@ -80,7 +80,7 @@ export function JobsView() {
             onChange={(e) => {
               const next = e.target.value === 'Other' ? '' : e.target.value
               setLocationQuery(next)
-              actions.updateProfile({ location: next })
+              if (next) actions.updateProfile({ location: next })
             }}
             className="h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           >
