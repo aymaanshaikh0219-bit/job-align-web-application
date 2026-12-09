@@ -61,7 +61,7 @@ export function FeedbackRating() {
         </fieldset>
         <label className="text-sm font-medium">Which feature are you rating?
           <select value={feature} onChange={(event) => setFeature(event.target.value)} className="mt-1 h-10 w-full rounded-lg border bg-background px-3 font-normal">
-            {['Job recommendations','Skill gap analysis','Resume upload','Profile and career interests','Login and account','Overall app experience'].map((item) => <option key={item}>{item}</option>)}
+            {['Job recommendations','Job listing accuracy','Skill gap analysis','Resume upload','Profile and career interests','Login and account','Overall app experience'].map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium">Any suggestions? (optional)
