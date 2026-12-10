@@ -45,7 +45,12 @@ export const skillCatalog: SkillInfo[] = [
   { name: 'English Language', category: 'Professional', resource: 'https://learnenglish.britishcouncil.org/', aliases: ['english language skills', 'english proficiency'] },
   { name: 'Automation', category: 'Engineering', resource: 'https://learn.microsoft.com/en-us/training/powerplatform/power-automate/', aliases: ['workflow automation', 'process automation', 'business process automation', 'marketing automation'] },
   { name: 'CRM', category: 'Business', resource: 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_basics', aliases: ['customer relationship management', 'crm software'] },
-  { name: 'Teamwork', category: 'Professional', resource: 'https://www.atlassian.com/team-playbook', aliases: ['collaboration'] },
+  { name: 'Teamwork', category: 'Professional', resource: 'https://www.atlassian.com/team-playbook', aliases: ['collaboration', 'team player', 'teamwork skills', 'working in a team', 'worked in a team', 'team collaboration', 'cross-functional collaboration'] },
+  { name: 'Purchasing', category: 'Business', resource: 'https://www.cips.org/knowledge/procurement-topics-and-skills', aliases: ['procurement', 'purchasing skills'] },
+  { name: 'Application Development', category: 'Development', resource: 'https://developer.mozilla.org/en-US/docs/Learn', aliases: ['software development', 'app development'] },
+  { name: 'Oracle', category: 'Data', resource: 'https://docs.oracle.com/en/database/', aliases: ['oracle database', 'oracle db'] },
+  { name: 'Marketing', category: 'Marketing', resource: 'https://skillshop.withgoogle.com/', aliases: ['marketing skills'] },
+  { name: 'Software Applications', category: 'Development', resource: 'https://edu.gcfglobal.org/en/computerbasics/', aliases: ['software application'] },
 
   { name: 'Project Management', category: 'Business', resource: 'https://www.pmi.org/about/learn-about-pmi/what-is-project-management', aliases: ['project planning'] },
   { name: 'Business Communication', category: 'Business', resource: 'https://www.coursera.org/learn/wharton-communication-skills' },
@@ -136,15 +141,26 @@ export type JobMatch = {
 
 /** Build the required-skill list from both provider tags and the full role description. */
 export function requiredSkillsFor(job: Job): string[] {
-  return [...new Set([...job.skills, ...extractSkills(job.description)])]
+  return [...new Set([...job.skills, ...extractSkills(job.description)].map((s) => s.trim()).filter(Boolean))]
 }
 
-/** Transparent score: matched required skills / total recognized required skills × 100. */
+function canonicalSkill(value: string): string {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()
+  for (const skill of skillCatalog) {
+    const terms = [skill.name, ...(skill.aliases ?? [])]
+    if (terms.some((term) => term.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() === normalized)) {
+      return skill.name.toLowerCase()
+    }
+  }
+  return normalized
+}
+
+/** Transparent score: matched required skills / total required skills × 100. */
 export function matchJob(job: Job, userSkills: string[]): JobMatch {
   const required = requiredSkillsFor(job)
-  const have = new Set(userSkills.map((s) => s.trim().toLowerCase()))
-  const matched = required.filter((s) => have.has(s.toLowerCase()))
-  const missing = required.filter((s) => !have.has(s.toLowerCase()))
+  const have = new Set(userSkills.map(canonicalSkill))
+  const matched = required.filter((s) => have.has(canonicalSkill(s)))
+  const missing = required.filter((s) => !have.has(canonicalSkill(s)))
   const score = required.length ? Math.round((matched.length / required.length) * 100) : 0
   return { score, matched, missing }
 }
