@@ -108,15 +108,6 @@ export function learningLink(name: string) {
   )
 }
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-const matchers = skillCatalog.flatMap((skill) =>
-  [skill.name, ...(skill.aliases ?? [])].map((term) => ({
-    canonical: skill.name,
-    pattern: new RegExp(`(?<![a-z0-9+#])${escapeRegex(term.toLowerCase())}(?![a-z0-9+#])`, 'i'),
-  })),
-)
-
 /** Finds known skills and aliases using normalized whole-phrase matching. */
 export function extractSkills(text: string): string[] {
   const normalizedText = ` ${text.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()} `
