@@ -83,7 +83,7 @@ export function JobDetailView({ id }: { id: string }) {
             <ProgressRing value={match.score} size={88} stroke={8} label={`${match.score}% match`} />
             <p className="text-sm text-muted-foreground">
               {job.skills.length ? <>You have <strong className="text-foreground">{match.matched.length}</strong> of{' '}
-              <strong className="text-foreground">{job.skills.length}</strong> recognized skills.</> : 'This listing does not provide enough recognized skills to calculate a meaningful match.'}
+              <strong className="text-foreground">{match.matched.length + match.missing.length}</strong> recognized skills.</> : 'This listing does not provide enough recognized skills to calculate a meaningful match.'}
             </p>
           </div>
           <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
@@ -127,7 +127,7 @@ export function JobDetailView({ id }: { id: string }) {
           <p className="mt-3 whitespace-pre-line text-pretty text-sm leading-relaxed text-muted-foreground">{job.description}</p>
           <h3 className="mt-5 text-sm font-semibold">Required skills</h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {job.skills.map((s) => (
+            {[...match.matched, ...match.missing].map((s) => (
               <span
                 key={s}
                 className={cn(
