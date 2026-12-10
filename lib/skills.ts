@@ -117,11 +117,17 @@ const matchers = skillCatalog.flatMap((skill) =>
   })),
 )
 
-/** Finds known skills (and their aliases) in free text using whole-word matching. */
+/** Finds known skills and aliases using normalized whole-phrase matching. */
 export function extractSkills(text: string): string[] {
+  const normalizedText = ` ${text.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()} `
   const found = new Set<string>()
-  for (const { canonical, pattern } of matchers) {
-    if (pattern.test(text)) found.add(canonical)
+  for (const skill of skillCatalog) {
+    const terms = [skill.name, ...(skill.aliases ?? [])]
+    const matched = terms.some((term) => {
+      const normalizedTerm = term.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim()
+      return normalizedTerm.length > 0 && normalizedText.includes(` ${normalizedTerm} `)
+    })
+    if (matched) found.add(skill.name)
   }
   return [...found]
 }
