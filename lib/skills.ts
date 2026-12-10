@@ -38,6 +38,8 @@ export const skillCatalog: SkillInfo[] = [
   { name: 'AWS', category: 'Cloud', resource: 'https://aws.amazon.com/training/digital/', aliases: ['amazon web services'] },
   { name: 'Linux', category: 'Cloud', resource: 'https://linuxjourney.com/' },
   { name: 'Communication', category: 'Professional', resource: 'https://www.coursera.org/learn/wharton-communication-skills', aliases: ['communication skills'] },
+  { name: 'Automation', category: 'Engineering', resource: 'https://learn.microsoft.com/en-us/training/powerplatform/power-automate/', aliases: ['workflow automation', 'process automation', 'business process automation', 'marketing automation'] },
+  { name: 'CRM', category: 'Business', resource: 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_basics', aliases: ['customer relationship management', 'crm software'] },
   { name: 'Teamwork', category: 'Professional', resource: 'https://www.atlassian.com/team-playbook', aliases: ['collaboration'] },
 
   { name: 'Project Management', category: 'Business', resource: 'https://www.pmi.org/about/learn-about-pmi/what-is-project-management', aliases: ['project planning'] },
