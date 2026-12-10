@@ -132,12 +132,18 @@ export type JobMatch = {
   missing: string[]
 }
 
-/** Transparent score: matched required skills / total required skills × 100. */
+/** Build the required-skill list from both provider tags and the full role description. */
+export function requiredSkillsFor(job: Job): string[] {
+  return [...new Set([...job.skills, ...extractSkills(job.description)])]
+}
+
+/** Transparent score: matched required skills / total recognized required skills × 100. */
 export function matchJob(job: Job, userSkills: string[]): JobMatch {
-  const have = new Set(userSkills.map((s) => s.toLowerCase()))
-  const matched = job.skills.filter((s) => have.has(s.toLowerCase()))
-  const missing = job.skills.filter((s) => !have.has(s.toLowerCase()))
-  const score = job.skills.length ? Math.round((matched.length / job.skills.length) * 100) : 0
+  const required = requiredSkillsFor(job)
+  const have = new Set(userSkills.map((s) => s.trim().toLowerCase()))
+  const matched = required.filter((s) => have.has(s.toLowerCase()))
+  const missing = required.filter((s) => !have.has(s.toLowerCase()))
+  const score = required.length ? Math.round((matched.length / required.length) * 100) : 0
   return { score, matched, missing }
 }
 
