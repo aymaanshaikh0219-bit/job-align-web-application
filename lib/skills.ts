@@ -19,7 +19,7 @@ export const skillCatalog: SkillInfo[] = [
   { name: 'REST APIs', category: 'Development', resource: 'https://developer.mozilla.org/en-US/docs/Glossary/REST', aliases: ['rest api', 'rest', 'restful'] },
   { name: 'Python', category: 'Development', resource: 'https://docs.python.org/3/tutorial/' },
   { name: 'Django', category: 'Development', resource: 'https://docs.djangoproject.com/en/stable/intro/tutorial01/' },
-  { name: 'Java', category: 'Development', resource: 'https://dev.java/learn/' },
+  { name: 'Java', category: 'Development', resource: 'https://dev.java/learn/', aliases: ['core java'] },
   { name: 'C++', category: 'Development', resource: 'https://www.learncpp.com/', aliases: ['cpp'] },
   { name: 'Git', category: 'Development', resource: 'https://skills.github.com/', aliases: ['github', 'version control'] },
   { name: 'Testing', category: 'Development', resource: 'https://testing-library.com/docs/', aliases: ['unit testing', 'jest'] },
@@ -141,7 +141,12 @@ export type JobMatch = {
 
 /** Build the required-skill list from both provider tags and the full role description. */
 export function requiredSkillsFor(job: Job): string[] {
-  return [...new Set([...job.skills, ...extractSkills(job.description)].map((s) => s.trim()).filter(Boolean))]
+  const unique = new Map<string, string>()
+  for (const value of [...job.skills, ...extractSkills(job.description)]) {
+    const label = value.trim()
+    if (label && !unique.has(canonicalSkill(label))) unique.set(canonicalSkill(label), label)
+  }
+  return [...unique.values()]
 }
 
 function canonicalSkill(value: string): string {
