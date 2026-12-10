@@ -61,7 +61,9 @@ const salary = (min?: number | string, max?: number | string, currency = 'USD') 
 }
 
 function normalizeSkills(tags: string[], text: string) {
-  return [...new Set(extractSkills(`${tags.join(' ')} ${text}`))].slice(0, 12)
+  const ignored = /^(remote|hybrid|on.?site|full.?time|part.?time|contract|temporary|intern(ship)?|entry.?level|junior|senior|mid.?level|graduate|fresher)$/i
+  const providerTags = tags.map((tag) => stripHtml(tag).trim()).filter((tag) => tag.length > 1 && !ignored.test(tag))
+  return [...new Set([...providerTags, ...extractSkills(`${tags.join(' ')} ${text}`)])].slice(0, 15)
 }
 
 function mapArbeitnow(item: ArbeitnowJob): Job {
