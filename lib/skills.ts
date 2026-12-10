@@ -38,6 +38,11 @@ export const skillCatalog: SkillInfo[] = [
   { name: 'AWS', category: 'Cloud', resource: 'https://aws.amazon.com/training/digital/', aliases: ['amazon web services'] },
   { name: 'Linux', category: 'Cloud', resource: 'https://linuxjourney.com/' },
   { name: 'Communication', category: 'Professional', resource: 'https://www.coursera.org/learn/wharton-communication-skills', aliases: ['communication skills'] },
+  { name: 'Time Management', category: 'Professional', resource: 'https://www.coursera.org/learn/work-smarter-not-harder', aliases: ['time management skills', 'time-management'] },
+  { name: 'MS Office', category: 'Business', resource: 'https://support.microsoft.com/en-us/office', aliases: ['microsoft office', 'microsoft office suite', 'office suite', 'ms office skills'] },
+  { name: 'Management Skills', category: 'Business', resource: 'https://www.open.edu/openlearn/money-business', aliases: ['management skill', 'managerial skills'] },
+  { name: 'Computer Knowledge', category: 'Professional', resource: 'https://edu.gcfglobal.org/en/topics/computerbasics/', aliases: ['computer literacy', 'computer skills', 'basic computer knowledge', 'basic computer skills'] },
+  { name: 'English Language', category: 'Professional', resource: 'https://learnenglish.britishcouncil.org/', aliases: ['english language skills', 'english proficiency'] },
   { name: 'Automation', category: 'Engineering', resource: 'https://learn.microsoft.com/en-us/training/powerplatform/power-automate/', aliases: ['workflow automation', 'process automation', 'business process automation', 'marketing automation'] },
   { name: 'CRM', category: 'Business', resource: 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_basics', aliases: ['customer relationship management', 'crm software'] },
   { name: 'Teamwork', category: 'Professional', resource: 'https://www.atlassian.com/team-playbook', aliases: ['collaboration'] },
@@ -162,9 +167,10 @@ export function analyzeSkillGaps(jobs: Job[], userSkills: string[]): SkillGap[] 
   const gaps = new Map<string, SkillGap>()
 
   for (const job of jobs) {
-    if (!job.skills.length) continue
-    const perSkillBoost = 100 / job.skills.length
-    for (const skill of job.skills) {
+    const required = requiredSkillsFor(job)
+    if (!required.length) continue
+    const perSkillBoost = 100 / required.length
+    for (const skill of required) {
       if (have.has(skill.toLowerCase())) continue
       const entry = gaps.get(skill) ?? {
         skill,
