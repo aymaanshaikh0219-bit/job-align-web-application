@@ -38,6 +38,7 @@ export function JobDetailView({ id }: { id: string }) {
   }
 
   const { match } = job
+  const totalRequiredSkills = match.matched.length + match.missing.length
 
   return (
     <div className="flex flex-col gap-5">
@@ -82,7 +83,7 @@ export function JobDetailView({ id }: { id: string }) {
           <div className="mt-4 flex items-center gap-4">
             <ProgressRing value={match.score} size={88} stroke={8} label={`${match.score}% match`} />
             <p className="text-sm text-muted-foreground">
-              {job.skills.length ? <>You have <strong className="text-foreground">{match.matched.length}</strong> of{' '}
+              {totalRequiredSkills > 0 ? <>You have <strong className="text-foreground">{match.matched.length}</strong> of{' '}
               <strong className="text-foreground">{match.matched.length + match.missing.length}</strong> recognized skills.</> : 'This listing does not provide enough recognized skills to calculate a meaningful match.'}
             </p>
           </div>
